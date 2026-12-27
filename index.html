@@ -154,6 +154,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--hot);outline:none}
 .rate output{font-weight:800;font-size:22px;min-width:92px;letter-spacing:-.03em}
 input[type=range]{accent-color:var(--star);padding:0;min-height:44px;background:none!important;border:none}
 .small,.seg3{display:none}
+a{color:var(--hot)}
+.heart{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex-shrink:0;vertical-align:-5px}
+.heart.on{fill:#FF3040;stroke:#FF3040;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.p .heart{width:15px;height:15px;vertical-align:-2px;animation:none}
+@keyframes pop{from{transform:scale(.55)}}
+.btn.round{width:48px;padding:0;flex:none!important}
+.two2{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.two2 b{font-size:11px;font-weight:800;padding:1px 5px;border-radius:5px;margin-right:2px}
+.imdb{background:#F5C518;color:#000}.tmdb{background:#0B3B4A;color:#8FE3D0}.me{background:var(--hot);color:var(--hotink)}
+.hero .two2{justify-content:flex-start;gap:20px;font-size:17px;margin:-8px 0 22px}.hero .two2 b{font-size:13px;padding:2px 7px;margin-right:5px}
+.split{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:16px}
+.split>div{padding:14px 18px}.split>div+div{border-left:2px solid var(--card)}
+.split .lab{margin:0;color:var(--dim)}.split strong{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.shd{display:flex;justify-content:space-between;align-items:baseline}.shd button{color:var(--hot);font-weight:700;padding:6px 0}
+.seasons .chip{padding:7px 14px}.seasons small{display:block;font-size:12px;font-weight:500;opacity:.75;margin-top:-2px}
 .filt{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0;margin:-16px 0 14px}
 .filt .pill small{font-size:13px;font-weight:600;opacity:.75;margin-left:4px}
 .pk{display:block;width:100%}
@@ -211,6 +226,7 @@ textarea{min-height:90px;resize:vertical}
   .nav .big{display:none}.nav .small{display:block}
   .seg3{display:flex;margin-bottom:24px}.seg3 .pill{padding:0 6px;font-size:14px}
   body[data-tab=uni] .seg3 [data-tab=uni],body[data-tab=actors] .seg3 [data-tab=actors],body[data-tab=best] .seg3 [data-tab=best]{background:var(--text);color:var(--bg)}
+  .two2{font-size:11.5px;gap:3px}.two2 b{font-size:9.5px;padding:1px 3px;margin-right:1px}
   .filt .pill{padding:0 10px;font-size:13.5px;flex:auto;white-space:nowrap}.wish{padding:0 11px;font-size:12.5px}.who{gap:14px}.who>.pic{width:86px}
   .nav .tab{flex-direction:column;gap:3px;font-size:12px;padding:5px 0;color:var(--dim)}
   .nav .tab svg{display:block}
@@ -221,7 +237,7 @@ textarea{min-height:90px;resize:vertical}
   .hero .art::after{background:linear-gradient(180deg,rgba(14,16,20,.1) 0,rgba(14,16,20,0) 30%,rgba(14,16,20,.72) 68%,var(--bg) 100%)}
   .hero .wrap{padding-bottom:24px}
   .hero h2{font-size:clamp(34px,10.5vw,46px)}
-  .hero .btn{flex:1}
+  .hero .btn{flex:1;padding:0 12px;white-space:nowrap}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 11px}
   .pic{border-radius:11px}.res .pic{border-radius:8px}
   .p .t{font-size:13px;margin-top:8px}.p .m{font-size:12px}.np{font-size:13px;padding:9px}
@@ -296,6 +312,9 @@ textarea{min-height:90px;resize:vertical}
   <div class="chart" id="chart"></div><div class="legend"><span><i></i>Movies</span><span><i class="s"></i>Series</span></div>
   <div class="years" id="years"></div>
   <h2 class="sec">Favorites</h2><div class="fav" id="favs"></div>
+  <h2 class="sec">IMDb ratings</h2>
+  <p class="note" style="margin-top:0">IMDb scores need a free key from <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com</a>. Until you add one, the left score comes from TMDB and says so.</p>
+  <div class="row"><input id="omdbKey" type="text" placeholder="Paste your OMDb key" aria-label="OMDb key" autocomplete="off" style="flex:1;width:auto;min-width:0;max-width:360px"><button class="btn" id="omdbSave">Save</button></div><p class="note" id="omdbMsg" role="status"></p>
   <h2 class="sec">Backup</h2>
   <div class="row"><button class="btn" id="exportJson">Save backup</button><button class="btn" id="exportCsv">Save for Excel</button><button class="btn" id="importFileBtn">Import a file</button><input type="file" id="importFile" accept=".json,.csv,.txt" hidden></div>
   <p class="note" id="dataMsg">You can import a backup, a CSV, or a text file with one title per line. The first line goes on top. Titles you already have are skipped.</p>
@@ -330,6 +349,8 @@ const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc = s=>String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATEGORIES=['Bollywood Hindi','English (Hollywood)','Bangla','Tamil','Telugu','Malayalam','Kannada','Korean','Japanese & Chinese','Turkish','Spanish','Pakistani Movies','Hindi Dubbed','Dual Audio','DC, Marvel & Superhero','Oscar Winning','HEVC Collection','TV & Web Series','TV Show','Others'];
 const STATUSES=['Watched','Watching','Plan to Watch','Dropped'];
+// planned or dropped titles never count as watched
+const seen = en=>en.status!=='Plan to Watch'&&en.status!=='Dropped';
 let entries=[], todos=[], loaded=false, lang='', filter='all', query='', shown=60, dropId=null;
 
 // ---------- newest watch on top ----------
@@ -435,9 +456,10 @@ function fits(item, en){
 // Besides names, a title joins a group through its TMDB collection or universe (found by identify()).
 const collKey = n => norm(String(n||'').replace(/\s*\(?collection\)?$/i,''));
 function collState(c){
-  const items=[...c.items], done=items.map(it=>entries.find(en=>fits(it,en))||null), own=c.group==='part'||c.group==='must';
-  const links=new Set(own?done.filter(en=>en&&en.coll).map(en=>en.coll.id):[]);
-  entries.forEach(en=>{
+  const E=entries.filter(seen), own=c.group==='part'||c.group==='must', first=c.items.map(it=>E.find(en=>fits(it,en))||null);
+  const links=new Set(own?first.filter(en=>en&&en.coll).map(en=>en.coll.id):[]); if(own&&NEW.d['c'+c.id]?.id) links.add(NEW.d['c'+c.id].id);
+  const fresh=newItems(c,links), items=[...c.items,...fresh], done=[...first,...fresh.map(it=>E.find(en=>(en.tmdb===it.id&&kind(en)===it.type)||fits(it,en))||null)];
+  E.forEach(en=>{
     if(!(own ? en.coll&&(links.has(en.coll.id)||collKey(en.coll.name)===collKey(c.name)) : en.uni===c.id)) return;
     if(done.includes(en)||items.some(it=>fits(it,en))) return;
     if(own) links.add(en.coll.id);
@@ -528,9 +550,58 @@ const pic = (poster,title,size='w342')=>poster?`<img src="${esc(img(poster,size)
 document.addEventListener('error',e=>{ const i=e.target; if(i.tagName==='IMG'&&i.dataset.t){ const d=document.createElement('span'); d.className='np'; d.textContent=i.dataset.t; i.replaceWith(d); } },true);
 // placeholders with data-art get their picture when they scroll into view
 const artSeen=new IntersectionObserver(es=>es.forEach(async e=>{ if(!e.isIntersecting) return; const el=e.target; artSeen.unobserve(el);
-  const [t,y,k]=JSON.parse(el.dataset.art); const a=await findArt(t,y,k); if(a.p) el.innerHTML=pic(TM+a.p,t); }),{rootMargin:'300px'});
-const watchArt = root=>root.querySelectorAll('[data-art]').forEach(el=>artSeen.observe(el));
+  const [t,y,k]=JSON.parse(el.dataset.art); const a=await findArt(t,y,k); if(a.p) el.innerHTML=pic(TM+a.p,t);
+  const pk=el.closest('.pk'); if(pk&&a.id&&!pk.querySelector('.two2')){ pk.insertAdjacentHTML('beforeend',pair(k,a.id,null)); watchArt(pk); } }),{rootMargin:'300px'});
+const watchArt = root=>{ root.querySelectorAll('[data-art]').forEach(el=>artSeen.observe(el)); root.querySelectorAll('[data-score]').forEach(el=>scoreSeen.observe(el)); };
 const artAttr = (t,y,k)=>`data-art="${esc(JSON.stringify([t,y,k]))}"`;
+
+// ---------- small caches on this device ----------
+const store = (name)=>{ let d={}, t; try{ d=JSON.parse(localStorage.getItem(name)||'{}'); }catch(e){} return {d, keep(){ clearTimeout(t); t=setTimeout(()=>{ try{ localStorage.setItem(name,JSON.stringify(d)); }catch(e){} },900); }}; };
+const PS=store('nightreel-people'), LS=store('nightreel-lists'), MY=store('nightreel-mypeople'), NEW=store('nightreel-new'), RS=store('nightreel-scores'), TV=store('nightreel-seasons');
+const WEEK=6048e5, asked={};
+const row = r=>[r.id,r.title||r.name,parseInt(r.release_date||r.first_air_date)||0,r.poster_path||''];
+const unrow = tv=>([id,title,year,p])=>({id,title,year,type:tv?'series':'movie',poster:p?TM+p:null});
+const past = r=>{ const d=r.release_date||r.first_air_date; return d&&d<=localDay(); };
+
+// ---------- seasons that really exist ----------
+const seasonsOf = id=>id&&TV.d[id]&&TV.d[id].m.length?TV.d[id].m:null;
+async function loadSeasons(it){
+  let id=it.tmdb; if(!id){ const h=await findId({title:it.title,year:it.year,type:'series'}); if(!h||h.t!=='series') return null; id=h.id; }
+  if(!TV.d[id]||Date.now()-TV.d[id].t>WEEK){ const d=await tmdb('tv/'+id,{}); TV.d[id]={t:Date.now(),m:(d.seasons||[]).filter(x=>x.season_number>0&&x.air_date&&x.air_date<=localDay()).map(x=>[x.season_number,x.episode_count||0])}; TV.keep(); }
+  return id;
+}
+// a season nobody has made yet is never offered
+const moreSeasons = en=>{ const l=seasonsOf(en.tmdb); return !l||nextSeason(en)<=Math.max(...l.map(x=>x[0])); };
+// Tapping a later season marks everything up to it. Tapping a marked one takes only that one off.
+function tapSeason(set,n){ if(set.has(n)) return set.delete(n); const top=Math.max(0,...set); if(n<top) set.add(n); else for(let i=top+1;i<=n;i++) set.add(i); }
+function seasonBox(set,id){
+  const l=seasonsOf(id)||Array.from({length:Math.max(10,...set)},(_,i)=>[i+1,0]), extra=[...set].filter(n=>!l.some(x=>x[0]===n)).map(n=>[n,0]), all=[...l,...extra].sort((a,b)=>a[0]-b[0]);
+  return `<div class="shd"><span class="lab">Seasons you've watched</span><button data-sall="${set.size<all.length?1:0}">${set.size<all.length?'Mark all':'Clear all'}</button></div>
+  <div class="chips seasons">${all.map(([n,e])=>`<button class="chip ${set.has(n)?'on':''}" data-s="${n}" aria-pressed="${set.has(n)}">Season ${n}${e?`<small>${e} episode${e>1?'s':''}</small>`:''}</button>`).join('')}</div>
+  <small class="hint">Tap the last season you watched and all the ones before it are marked too. Tap a marked season to take it off.</small>`;
+}
+
+// ---------- two scores: IMDb and yours ----------
+let omdbKey=''; try{ omdbKey=localStorage.getItem('nightreel-omdb')||''; }catch(e){}
+let omdbStop=0; const scoreJobs={};
+async function omdb(id,key=omdbKey){
+  const r=await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(key)}&i=${id}`), j=await r.json();
+  if(j.Error&&/limit/i.test(j.Error)) omdbStop=Date.now()+36e5; if(!r.ok||j.Error&&/key/i.test(j.Error)) throw Error(j.Error||'OMDb error'); return parseFloat(j.imdbRating)||0;
+}
+function loadScore(type,id){
+  const k=(type==='series'?'t':'m')+id, now=Date.now(); let d=RS.d[k];
+  const want=omdbKey&&now>omdbStop; if(d&&now-d.t<4*WEEK&&(!want||d.r!==undefined||!d.i)) return Promise.resolve(d);
+  return scoreJobs[k] ||= slot(async()=>{
+    if(!d||now-d.t>=4*WEEK){ const j=await tmdb((type==='series'?'tv/':'movie/')+id,{append_to_response:'external_ids'}); d={t:now,v:Math.round((j.vote_average||0)*10)/10,i:j.imdb_id||(j.external_ids||{}).imdb_id||''}; }
+    if(want&&d.i&&d.r===undefined) try{ d.r=await omdb(d.i); }catch(e){}
+    RS.d[k]=d; RS.keep(); return d;
+  }).catch(()=>null).finally(()=>delete scoreJobs[k]);
+}
+const scoreText = d=>d&&d.r?`<b class="imdb">IMDb</b> ${d.r.toFixed(1)}`:d&&d.v?`<b class="tmdb">TMDB</b> ${d.v.toFixed(1)}`:'<b class="imdb">IMDb</b> –';
+const scoreAttr = (type,id)=>id?`data-score="${type}|${id}"`:'';
+const scoreNow = (type,id)=>scoreText(id&&RS.d[(type==='series'?'t':'m')+id]);
+const pair = (type,id,mine)=>`<span class="two2"><span ${scoreAttr(type,id)}>${scoreNow(type,id)}</span>${mine===null?'':`<span><b class="me">Me</b> ${mine>0?(+mine).toFixed(1):'–'}</span>`}</span>`;
+const scoreSeen=new IntersectionObserver(es=>es.forEach(async e=>{ if(!e.isIntersecting) return; const el=e.target; scoreSeen.unobserve(el); const [t,id]=el.dataset.score.split('|'); el.innerHTML=scoreText(await loadScore(t,id)); }),{rootMargin:'200px'});
 
 // ---------- language and universe, found on the net ----------
 const LANGS={hi:'Hindi',en:'Hollywood',ml:'Malayalam',ta:'Tamil',te:'Telugu',kn:'Kannada',bn:'Bangla',ko:'Korean',ja:'Japanese',zh:'Chinese',cn:'Chinese',tr:'Turkish',es:'Spanish',ur:'Pakistani'};
@@ -578,20 +649,20 @@ async function sortOld(){
 // ---------- home ----------
 function metaBits(en){
   const n=timesWatched(en);
-  return [en.rating>0?`<span class="st">★</span> ${(+en.rating).toFixed(1)}`:'', kind(en)==='series'?'Series':'Movie', esc(seasonText(en)), en.year?esc(en.year):'', n>1?`watched ${n} times`:''].filter(Boolean).join(' · ');
+  return [kind(en)==='series'?'Series':'Movie', esc(seasonText(en)), en.year?esc(en.year):'', n>1?`watched ${n} times`:''].filter(Boolean).join(' · ');
 }
 let heroKey='';
 function renderHero(en){
   const box=$('hero'); $('find').style.marginTop=en?'':'100px';
   if(!en){ box.innerHTML=''; heroKey=''; return; }
-  const key=JSON.stringify([en,filter,localDay()]); if(key===heroKey) return; heroKey=key;
+  const key=JSON.stringify([en,filter,localDay(),moreSeasons(en)]); if(key===heroKey) return; heroKey=key;
   const s=kind(en)==='series', d=dayName(en.date);
   const label=(filter==='movie'?'Last movie':filter==='series'?'Last series':'Last watched')+(d?' · '+d:'');
   box.innerHTML=`<section class="hero${dropId===en.id?' drop':''}"><div class="art" id="art"></div><div class="wrap">
-    <div class="when">${label}</div><h2>${esc(fullTitle(en))}</h2><div class="meta">${metaBits(en)}</div>
-    <div class="row">${s?`<button class="btn hot" data-season="${esc(en.id)}">Season ${nextSeason(en)} done</button>`:`<button class="btn hot" data-again="${esc(en.id)}">Watched again</button>`}<button class="btn glass" data-open="${esc(en.id)}">Details</button></div></div></section>`;
+    <div class="when">${label}</div><h2>${esc(fullTitle(en))}</h2><div class="meta">${metaBits(en)}</div>${pair(kind(en),en.tmdb,en.rating||0)}
+    <div class="row">${s&&moreSeasons(en)?`<button class="btn hot" data-season="${esc(en.id)}">Season ${nextSeason(en)} done</button>`:`<button class="btn hot" data-again="${esc(en.id)}">Watched again</button>`}<button class="btn glass" data-open="${esc(en.id)}">Details</button><button class="btn glass round" data-fav="${esc(en.id)}" aria-label="Favorite" aria-pressed="${!!en.fav}">${heart(en.fav)}</button></div></div></section>`;
   if(dropId===en.id) dropId=null;
-  paintHero(en,key);
+  paintHero(en,key); watchArt(box);
 }
 async function paintHero(en,key){
   const tall=innerWidth<=760, set=(u,soft)=>{ if(heroKey!==key||!$('art')||!u) return; $('art').className='art'+(soft?' soft':''); $('art').innerHTML=`<img src="${esc(u)}" alt="">`; };
@@ -600,7 +671,8 @@ async function paintHero(en,key){
   const a=await findArt(en.title,en.year,kind(en));
   if(tall) set(a.p&&img(TM+a.p,'w780')); else if(a.b) set('https://image.tmdb.org/t/p/w1280'+a.b);
 }
-const posterCard = en=>`<button class="p" data-open="${esc(en.id)}"><span class="pic" ${en.poster?'':artAttr(en.title,en.year,kind(en))}>${pic(en.poster,en.title)}</span><span class="t">${esc(fullTitle(en))}</span><span class="m">${[dayName(en.date), en.rating>0?`<span class="st">★</span> ${(+en.rating).toFixed(1)}`:'', esc(seasonText(en).replace(/^Seasons? /,'S'))].filter(Boolean).join(' · ')||esc(en.year||'')}</span></button>`;
+const heart = on=>`<svg class="heart ${on?'on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 2.5 12.6 2.5 8.9 2.5 6 4.7 4 7.2 4c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 2 4.7 4.9 0 3.7-3 7.1-9.5 11.6z"/></svg>`;
+const posterCard = en=>`<button class="p" data-open="${esc(en.id)}"><span class="pic" ${en.poster?'':artAttr(en.title,en.year,kind(en))}>${pic(en.poster,en.title)}</span><span class="t">${esc(fullTitle(en))}${en.fav?' '+heart(1):''}</span><span class="m">${[dayName(en.date),esc(seasonText(en).replace(/^Seasons? /,'S'))].filter(Boolean).join(' · ')||esc(en.year||'')}</span>${pair(kind(en),en.tmdb,en.rating||0)}</button>`;
 let hasMore=false;
 function renderLangs(){
   const n={}; entries.forEach(en=>{ const l=langOf(en); if(l) n[l]=(n[l]||0)+1; });
@@ -626,21 +698,43 @@ $('pills').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; fil
 
 // ---------- universes ----------
 // Any other film series groups itself: TMDB tells which collection a movie is in and what its parts are.
-let partsCache={}; try{ partsCache=JSON.parse(localStorage.getItem('nightreel-parts')||'{}'); }catch(e){}
-const partsAsked=new Set(); let partsTimer;
+const PC=store('nightreel-parts2'), partsAsked=new Set(); let partsTimer;
+const partsOf = id=>(PC.d[id]&&PC.d[id].m)||[];
+const redraw = ()=>{ clearTimeout(partsTimer); partsTimer=setTimeout(()=>{ renderUni(); renderColl(); },500); };
 function askParts(id){
-  if(partsCache[id]||partsAsked.has(id)) return; partsAsked.add(id);
-  return slot(()=>tmdb('collection/'+id,{})).then(j=>{ partsCache[id]=(j.parts||[]).filter(p=>p.release_date).sort((a,b)=>a.release_date.localeCompare(b.release_date)).map(p=>[p.id,p.title,+p.release_date.slice(0,4),p.poster_path||'']);
-    clearTimeout(partsTimer); partsTimer=setTimeout(()=>{ try{ localStorage.setItem('nightreel-parts',JSON.stringify(partsCache)); }catch(e){} renderUni(); renderColl(); },500); }).catch(()=>partsAsked.delete(id));
+  if((PC.d[id]&&Date.now()-PC.d[id].t<WEEK)||partsAsked.has(id)) return; partsAsked.add(id);
+  return slot(()=>tmdb('collection/'+id,{})).then(j=>{ PC.d[id]={t:Date.now(),m:(j.parts||[]).filter(past).sort((a,b)=>a.release_date.localeCompare(b.release_date)).map(row)}; PC.keep(); redraw(); }).catch(()=>partsAsked.delete(id));
+}
+// Checked once a week: anything newly released in a universe or film series is added at the end of it.
+let newsAsked=false;
+async function askNews(){
+  if(newsAsked) return; newsAsked=true; const old=k=>!NEW.d[k]||Date.now()-NEW.d[k].t>=WEEK;
+  const uni=async(key,kw)=>{ if(!old(key)) return; try{
+    const id=typeof kw==='number'?kw:((await tmdb('search/keyword',{query:'dc universe'})).results||[]).find(k=>kw.test(k.name))?.id; if(!id) return;
+    const q={with_keywords:id,without_genres:'99',sort_by:'popularity.desc'}, [m,t]=await Promise.all([slot(()=>tmdb('discover/movie',{...q,'primary_release_date.gte':'2026-01-01','primary_release_date.lte':localDay()})),slot(()=>tmdb('discover/tv',{...q,'first_air_date.gte':'2026-01-01','first_air_date.lte':localDay()}))]);
+    const f=(l,tv)=>(l.results||[]).filter(r=>r.poster_path&&past(r)).map(r=>[...row(r),tv,(r.genre_ids||[]).includes(16)?1:0,r.release_date||r.first_air_date]);
+    NEW.d[key]={t:Date.now(),m:[...f(m,0),...f(t,1)].sort((a,b)=>a[6].localeCompare(b[6]))}; NEW.keep(); redraw(); }catch(e){ console.warn(e.message); } };
+  uni('mcu',180547); uni('dcu',/^dc universe \(dcu\)$/i);
+  COLLS.filter(c=>c.group==='part'||c.group==='must').forEach(async c=>{ const k='c'+c.id;
+    if(old(k)) try{ const l=(await slot(()=>tmdb('search/collection',{query:c.name}))).results||[], hit=l.find(x=>collKey(x.name)===collKey(c.name)); NEW.d[k]={t:Date.now(),id:hit?hit.id:0}; NEW.keep(); }catch(e){}
+    collState(c).links.forEach(askParts); });
+}
+function newItems(c,links){
+  const last=Math.max(...c.items.map(i=>i.year)), have=c.items;
+  let l=c.group==='part'||c.group==='must'?[...links].flatMap(id=>partsOf(id).filter(r=>r[2]>last)):[];
+  if(c.id==='mcu'||c.id==='dcu') l=((NEW.d[c.id]||{}).m||[]).filter(r=>!r[5]||c.id==='dcu');
+  if(c.id==='marvelani') l=((NEW.d.mcu||{}).m||[]).filter(r=>r[5]);
+  const ids=new Set();
+  return l.filter(r=>!ids.has(r[0])&&ids.add(r[0])&&!have.some(it=>Math.abs(it.year-r[2])<=1&&[...it.keys].some(k=>sameName(k,norm(r[1]))))).map(r=>({...unrow(r[4])(r),keys:new Set([norm(r[1])]),years:[r[2]]}));
 }
 function autoColls(){
   const covered=new Set(), g={};
   COLLS.forEach(c=>collState(c).links.forEach(id=>covered.add(id)));
   entries.forEach(en=>{ if(en.coll&&en.coll.id&&(en.uni||ALL_ITEMS.some(i=>fits(i,en)))) covered.add(en.coll.id); });
-  entries.forEach(en=>{ const c=en.coll; if(c&&c.id&&!covered.has(c.id)) (g[c.id] ||= {id:'auto'+c.id,group:'part',name:c.name.replace(/\s*\(?Collection\)?$/i,''),about:'',tid:c.id,list:[]}).list.push(en); });
+  entries.filter(seen).forEach(en=>{ const c=en.coll; if(c&&c.id&&!covered.has(c.id)) (g[c.id] ||= {id:'auto'+c.id,group:'part',name:c.name.replace(/\s*\(?Collection\)?$/i,''),about:'',tid:c.id,list:[]}).list.push(en); });
   return Object.values(g).map(c=>{
     askParts(c.tid); const left=[...c.list], y=en=>parseInt(en.year)||9999;
-    c.items=(partsCache[c.tid]||[]).map(([id,title,year,p])=>({id,title,year,type:'movie',poster:p?TM+p:null}));
+    c.items=partsOf(c.tid).map(([id,title,year,p])=>({id,title,year,type:'movie',poster:p?TM+p:null}));
     c.done=c.items.map(it=>{ const i=left.findIndex(en=>en.tmdb===it.id||(norm(en.title)===norm(it.title)&&Math.abs(y(en)-it.year)<=1)); return i<0?null:left.splice(i,1)[0]; });
     left.filter(en=>!c.done.some(d=>d&&d.tmdb&&d.tmdb===en.tmdb)).forEach(en=>{ let at=c.items.findIndex(it=>it.year>y(en)); if(at<0) at=c.items.length; c.items.splice(at,0,{title:en.title,year:en.year,type:'movie'}); c.done.splice(at,0,en); });
     return c; }).filter(c=>c.items.length>1);
@@ -683,13 +777,8 @@ const LISTS = [
 ];
 const IMDB = "The Shawshank Redemption|1994;The Godfather|1972;The Dark Knight|2008;The Godfather Part II|1974;The Lord of the Rings: The Return of the King|2003;12 Angry Men|1957;Schindler's List|1993;The Lord of the Rings: The Fellowship of the Ring|2001;Pulp Fiction|1994;The Lord of the Rings: The Two Towers|2002;The Good, the Bad and the Ugly|1966;Forrest Gump|1994;Inception|2010;Fight Club|1999;The Empire Strikes Back|1980;The Matrix|1999;Interstellar|2014;GoodFellas|1990;One Flew Over the Cuckoo's Nest|1975;Se7en|1995;It's a Wonderful Life|1946;The Silence of the Lambs|1991;Saving Private Ryan|1998;Seven Samurai|1954;The Green Mile|1999;City of God|2002;Life Is Beautiful|1997;Terminator 2: Judgment Day|1991;Back to the Future|1985;Star Wars|1977;Gladiator|2000;Spirited Away|2001;The Pianist|2002;Kill Bill: The Whole Bloody Affair|2011;Parasite|2019;Grave of the Fireflies|1988;Harakiri|1962;The Lion King|1994;Psycho|1960;The Departed|2006;Whiplash|2014;The Prestige|2006;American History X|1998;Spider-Man: Across the Spider-Verse|2023;Cinema Paradiso|1988;Léon: The Professional|1994;Casablanca|1943;The Intouchables|2011;The Usual Suspects|1995;Django Unchained|2012;Alien|1979;Rear Window|1954;Modern Times|1936;Once Upon a Time in the West|1968;WALL·E|2008;City Lights|1931;Apocalypse Now|1979;Avengers: Infinity War|2018;Memento|2000;Dune: Part Two|2024;Raiders of the Lost Ark|1981;Spider-Man: Into the Spider-Verse|2018;The Lives of Others|2006;Sunset Boulevard|1950;Witness for the Prosecution|1957;Paths of Glory|1957;Inglourious Basterds|2009;The Shining|1980;The Great Dictator|1940;Aliens|1986;High and Low|1963;Avengers: Endgame|2019;Good Will Hunting|1997;12th Fail|2023;Coco|2017;Toy Story|1995;The Dark Knight Rises|2012;Amadeus|1984;Your Name.|2016;3 Idiots|2009;Braveheart|1995;Das Boot|1981;Princess Mononoke|1997;Wildwood|2026;The Odyssey|2026;Oldboy|2003;Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb|1964;Attack on Titan: THE LAST ATTACK|2024;American Beauty|1999;Capernaum|2018;Singin' in the Rain|1952;Once Upon a Time in America|1984;Joker|2019;Toy Story 3|2010;Return of the Jedi|1983;Come and See|1985;Incendies|2010;Requiem for a Dream|2000;Ikiru|1952;The Hunt|2012;Eternal Sunshine of the Spotless Mind|2004;The Apartment|1960;Lawrence of Arabia|1962;Heat|1995;Scarface|1983;Up|2009;Reservoir Dogs|1992;2001: A Space Odyssey|1968;Double Indemnity|1944;Like Stars on Earth|2007;North by Northwest|1959;Full Metal Jacket|1987;I Swear|2025;A Separation|2011;Die Hard|1988;Indiana Jones and the Last Crusade|1989;M|1931;To Kill a Mockingbird|1962;Amélie|2001;Citizen Kane|1941;Vertigo|1958;The Sting|1973;The Truman Show|1998;The Wolf of Wall Street|2013;A Clockwork Orange|1971;1917|2019;Metropolis|1927;Shutter Island|2010;Snatch|2000;Downfall|2004;L.A. Confidential|1997;Green Book|2018;Dangal|2016;Bicycle Thieves|1948;Judgment at Nuremberg|1961;Jurassic Park|1993;Batman Begins|2005;Oppenheimer|2023;Woman in the Dunes|1964;For a Few Dollars More|1965;There Will Be Blood|2007;Hamilton|2025;Some Like It Hot|1959;Taxi Driver|1976;The Father|2020;The Sixth Sense|1999;All About Eve|1950;The Kid|1921;Ran|1985;The Thing|1982;Prisoners|2013;Casino|1995;No Country for Old Men|2007;Top Gun: Maverick|2022;Kill Bill: Vol. 1|2003;Pan's Labyrinth|2006;Unforgiven|1992;A Beautiful Mind|2001;Howl's Moving Castle|2004;The Treasure of the Sierra Madre|1948;Klaus|2019;Finding Nemo|2003;Project Hail Mary|2026;Yojimbo|1961;The Elephant Man|1980;The Great Escape|1963;Demon Slayer: Kimetsu no Yaiba Infinity Castle|2025;Monty Python and the Holy Grail|1975;Dial M for Murder|1954;The Secret in Their Eyes|2009;Gone with the Wind|1939;Lock, Stock and Two Smoking Barrels|1998;Catch Me If You Can|2002;Chinatown|1974;V for Vendetta|2006;Dead Poets Society|1989;Inside Out|2015;Harry Potter and the Deathly Hallows: Part 2|2011;Trainspotting|1996;The Best of Youth|2003;Three Billboards Outside Ebbing, Missouri|2017;The Bridge on the River Kwai|1957;Rashomon|1950;Barry Lyndon|1975;Ben-Hur|1959;The Wild Robot|2024;Hacksaw Ridge|2016;Warrior|2011;Ratatouille|2007;Mad Max: Fury Road|2015;Million Dollar Baby|2004;Children of Heaven|1997;Fargo|1996;My Neighbor Totoro|1988;Gran Torino|2008;How to Train Your Dragon|2010;12 Years a Slave|2013;Memories of Murder|2003;Raging Bull|1980;The Grand Budapest Hotel|2014".split(';').map(x=>{ const i=x.lastIndexOf('|'); return {title:x.slice(0,i),year:+x.slice(i+1),type:'movie'}; });
 
-const store = (name)=>{ let d={}, t; try{ d=JSON.parse(localStorage.getItem(name)||'{}'); }catch(e){} return {d, keep(){ clearTimeout(t); t=setTimeout(()=>{ try{ localStorage.setItem(name,JSON.stringify(d)); }catch(e){} },900); }}; };
-const PS=store('nightreel-people'), LS=store('nightreel-lists'), MY=store('nightreel-mypeople');
-const WEEK=6048e5, asked={};
 const once = (k,fn)=>asked[k] ||= fn().catch(e=>{ console.warn(k,e.message); delete asked[k]; });
-const row = r=>[r.id,r.title||r.name,parseInt(r.release_date||r.first_air_date)||0,r.poster_path||''];
-const unrow = tv=>([id,title,year,p])=>({id,title,year,type:tv?'series':'movie',poster:p?TM+p:null});
-const past = r=>{ const d=r.release_date||r.first_air_date; return d&&d<=localDay(); };
+
 
 function loadPerson(p){
   const have=PS.d[p.key]; if(have&&Date.now()-have.t<WEEK) return Promise.resolve(have);
@@ -724,7 +813,7 @@ function loadList(l){
 // one quick lookup table for "have I watched this?"
 let idxOf=null, idx;
 function findWatched(it){
-  if(idxOf!==entries){ idxOf=entries; idx={id:new Map(),name:new Map()}; [...entries].reverse().forEach(en=>{ const k=kind(en); if(en.tmdb) idx.id.set(k+en.tmdb,en); entryKeys(en).forEach(n=>{ const q=k+n; if(!idx.name.has(q)) idx.name.set(q,[]); idx.name.get(q).push(en); }); }); }
+  if(idxOf!==entries){ idxOf=entries; idx={id:new Map(),name:new Map()}; [...entries].filter(seen).reverse().forEach(en=>{ const k=kind(en); if(en.tmdb) idx.id.set(k+en.tmdb,en); entryKeys(en).forEach(n=>{ const q=k+n; if(!idx.name.has(q)) idx.name.set(q,[]); idx.name.get(q).push(en); }); }); }
   const id=it.id||artCache[[it.title,it.year,it.type].join('|')]?.id;
   return (id&&idx.id.get(it.type+id))||(idx.name.get(it.type+norm(it.title))||[]).find(en=>{ const y=parseInt(en.year); return y?Math.abs(y-it.year)<=1:it.type==='series'; })||null;
 }
@@ -791,9 +880,9 @@ function renderColl(){
   const s=stateOf(c), N=s.items.length, list=s.items.map((it,i)=>({it,i,en:s.done[i]})).filter(x=>show==='all'||(show==='yes')===!!x.en), num=!me;
   $('coll').innerHTML=head(`${c.about?esc(c.about)+'. ':''}${s.n} of ${N} watched.`, N?s.n/N*100:0)+`
   <div class="wrap page" style="display:block;padding-top:0"><div class="filt"><div class="pills">${[['all','All',N],['yes','Watched',s.n],['no','Not watched yet',N-s.n]].map(([v,l,n])=>`<button class="pill ${v===show?'on':''}" data-show="${v}">${l} <small>${n}</small></button>`).join('')}</div></div>
-  <div class="grid">${list.map(({it,i,en})=>{ const no=num?`<span class="no">${i+1}</span>`:'', yr=`${it.year||''}${it.type==='series'?' · Series':''}`;
-    if(en) return `<button class="p" data-open="${esc(en.id)}"><span class="pic">${pic(en.poster||it.poster,it.title)}</span>${no}<span class="t">${esc(it.title)}</span><span class="m">${yr}${en.rating>0?` · <span class="st">★</span> ${(+en.rating).toFixed(1)}`:''}</span></button>`;
-    const w=wished(it); return `<div class="p miss"><button class="pk" data-miss="${i}"><span class="pic" ${it.poster?'':artAttr(it.title,it.year,it.type)}>${pic(it.poster,it.title)}</span>${no}<span class="t">${esc(it.title)}</span><span class="yr">${yr}</span><span class="m">Not watched</span></button><button class="wish ${w?'on':''}" data-wish="${i}" aria-pressed="${!!w}">${w?'✓ Wishlist':'+ Wishlist'}</button></div>`; }).join('')||`<p class="note">${show==='no'?"You've watched them all.":'Nothing here yet.'}</p>`}</div></div>`;
+  <div class="grid">${list.map(({it,i,en})=>{ const no=num?`<span class="no">${i+1}</span>`:'', yr=`${it.year||''}${it.type==='series'?' · Series':''}`, iid=it.id||artCache[[it.title,it.year,it.type].join('|')]?.id;
+    if(en) return `<button class="p" data-open="${esc(en.id)}"><span class="pic">${pic(en.poster||it.poster,it.title)}</span>${no}<span class="t">${esc(it.title)}${en.fav?' '+heart(1):''}</span><span class="m">${yr}</span>${pair(it.type,en.tmdb||iid,en.rating||0)}</button>`;
+    const w=wished(it); return `<div class="p miss"><button class="pk" data-miss="${i}"><span class="pic" ${it.poster?'':artAttr(it.title,it.year,it.type)}>${pic(it.poster,it.title)}</span>${no}<span class="t">${esc(it.title)}</span><span class="yr">${yr}</span><span class="m">Not watched</span>${iid?pair(it.type,iid,null):''}</button><button class="wish ${w?'on':''}" data-wish="${i}" aria-pressed="${!!w}">${w?'✓ Wishlist':'+ Wishlist'}</button></div>`; }).join('')||`<p class="note">${show==='no'?"You've watched them all.":'Nothing here yet.'}</p>`}</div></div>`;
   $('coll').scrollTop=top; watchArt($('coll'));
 }
 
@@ -813,7 +902,7 @@ function back(){ if(layers.length) history.back(); }
 addEventListener('popstate',()=>{ const l=layers.pop(); if(l) hide(l); lock(); });
 function openSheet(view, html){ if(!sheetView) $('toast').classList.remove('open'); sheetView=view; $('sheet').innerHTML=html; $('sheet').scrollTop=0; $('shade').classList.add('open'); push('sheet'); watchArt($('sheet')); }
 const head = t=>`<div class="shead"><h3>${esc(t)}</h3><button class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
-function goTab(t){ document.body.dataset.tab=t; document.querySelectorAll('.nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(innerWidth<=760&&b.dataset.tab==='uni'&&(t==='actors'||t==='best')))); scrollTo(0,0); renderUni(); renderPeople(); renderBest(); }
+function goTab(t){ document.body.dataset.tab=t; document.querySelectorAll('.nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(innerWidth<=760&&b.dataset.tab==='uni'&&(t==='actors'||t==='best')))); scrollTo(0,0); if(t==='uni') askNews(); renderUni(); renderPeople(); renderBest(); }
 addEventListener('scroll',()=>$('nav').classList.toggle('solid',scrollY>40),{passive:true});
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('confirm').classList.contains('open')) $('confirm').classList.remove('open'); else back(); } });
 $('shade').addEventListener('mousedown',e=>{ if(e.target===$('shade')) back(); });
@@ -832,7 +921,8 @@ function bumped(en, how, date=localDay()){
   if(en.status==='Plan to Watch'||en.status==='Dropped') u.status='Watched';
   return u;
 }
-function withSeasons(u, add){ u.type='series'; u.seasons=[...new Set([...seasonList(u),...add])].sort((a,b)=>a-b); u.season=u.seasons.at(-1)??null; if(isSeasonSub(u.subtitle)) u.subtitle=null; return u; }
+const withSeasons = (u,add)=>setSeasons(u,[...seasonList(u),...add]);
+function setSeasons(u, l){ u.type='series'; u.seasons=[...new Set(l)].sort((a,b)=>a-b); u.season=u.seasons.at(-1)??null; if(isSeasonSub(u.subtitle)) u.subtitle=null; return u; }
 function showTop(id){
   if(sheetView) back();
   if(!openColl){ query=''; $('q').value=''; if(document.body.dataset.tab!=='home') goTab('home'); else scrollTo({top:0,behavior:'smooth'}); dropId=id; }
@@ -861,20 +951,23 @@ const logged = r=>entries.find(en=>norm(en.title)===norm(r.title)&&kind(en)===r.
 let pick=null;
 function openPick(item){
   const have=item.en||logged(item);
-  pick={...item,have,date:localDay(),rating:have&&have.rating>0?+have.rating:0,seasons:new Set(item.type==='series'?[have?nextSeason(have):1]:[])};
-  const max=Math.max(10,...pick.seasons)+(have?1:0);
+  pick={...item,have,date:localDay(),rating:have&&have.rating>0?+have.rating:0,seasons:new Set(item.type==='series'?(have?seasonList(have):[1]):[])};
   const act=(id,name,why)=>`<button class="act" id="${id}"><b>${name}</b><small>${why}</small></button>`;
   const onTop=act('pSave','Put it on top','I know when I watched it. Uses the date above.');
-  const already=have&&item.type==='movie'?'':act('pOld','Already watched',have?'Only adds the season. Home order stays the same.':"I don't remember when. Home order stays the same.");
+  const already=have&&item.type==='movie'?'':act('pOld','Already watched',have?'Only saves the seasons. Home order stays the same.':"I don't remember when. Home order stays the same.");
   // inside a universe the safe choice comes first
   const acts=(openColl?already+onTop:onTop+already)+(item.todo||have?'':act('pLater','Wishlist',"I haven't seen it yet. Save it for later."))+(item.todo?act('pDrop','Remove','Take it off Wishlist.'):'');
-  openSheet({v:'pick'}, `<div class="stack">${head(have?'Watched it again?':'Add this')}
+  openSheet({v:'pick'}, `<div class="stack">${head(have?(item.type==='series'?'Already in your list':'Watched it again?'):'Add this')}
     <div class="top"><span class="pic" ${item.poster?'':artAttr(item.title,item.year,item.type)}>${pic(item.poster,item.title)}</span><div><h3>${esc(item.title)}</h3><p>${[item.year,item.type==='series'?'Series':'Movie'].filter(Boolean).join(' · ')}</p>${have&&have.date?`<p>Last watched ${esc(dayName(have.date).replace(/^(Today|Yesterday)$/,m=>m.toLowerCase()))}</p>`:''}</div></div>
-    ${item.type==='series'?`<div><span class="lab">Which season?</span><div class="chips" id="pSeasons">${Array.from({length:max},(_,i)=>`<button class="chip ${pick.seasons.has(i+1)?'on':''}" data-s="${i+1}">${i+1}</button>`).join('')}</div></div>`:''}
+    ${item.type==='series'?`<div id="pSeasons">${seasonBox(pick.seasons,pick.tmdb||(have&&have.tmdb))}</div>`:''}
     <div><span class="lab">When?</span><div class="chips" id="pDays"><button class="chip on" data-d="${localDay()}">Today</button><button class="chip" data-d="${dayAgo(1)}">Yesterday</button><input type="date" id="pDate" max="${localDay()}" aria-label="Another day"></div></div>
     <div><label class="lab" for="pRate">Your rating <small>(optional)</small></label>${rateRow('pRate',pick.rating)}</div>
     <div class="acts">${acts}</div></div>`);
+  fillSeasons();
 }
+// swap in the real season list once it is known
+function fillSeasons(){ const p=pick; if(!p||p.type!=='series') return; const id=p.tmdb||(p.have&&p.have.tmdb);
+  loadSeasons({tmdb:id,title:p.title,year:p.year}).then(i=>{ if(i&&pick===p&&$('pSeasons')){ p.tmdb=i; $('pSeasons').innerHTML=seasonBox(p.seasons,i); } }).catch(()=>{}); }
 const rateTxt = v=>v>0?`<span class="st">★</span> ${(+v).toFixed(1)}`:'None';
 const rateRow = (id,v)=>`<div class="rate"><output id="${id}Out">${rateTxt(v)}</output><input type="range" id="${id}" min="0" max="10" step="0.5" value="${+v||0}"></div>`;
 // a stamp older than everything else, so a title without a date never jumps ahead
@@ -883,11 +976,11 @@ async function savePick(old=false){
   const p=pick; if(p.busy) return; p.busy=true; if(old) p.date='';
   const S=[...p.seasons];
   if(p.have&&old){
-    const u=withSeasons({...p.have},S); if(p.rating) u.rating=p.rating;
+    const u=setSeasons({...p.have},S); if(p.rating) u.rating=p.rating;
     back(); toast(`${p.title} updated`,()=>saveEntry(p.have)); await saveEntry(u); return finishTodo(p);
   }
   if(p.have){
-    let u=bumped(p.have, p.type==='series'&&S.some(s=>!seasonList(p.have).includes(s))?'season':'again', p.date); if(p.rating) u.rating=p.rating; if(p.type==='series') u=withSeasons(u,S);
+    let u=bumped(p.have, p.type==='series'&&S.some(s=>!seasonList(p.have).includes(s))?'season':'again', p.date); if(p.rating) u.rating=p.rating; if(p.type==='series') u=setSeasons(u,S);
     showTop(u.id); toast(`${p.title} is on top`,()=>saveEntry(p.have)); await saveEntry(u); return finishTodo(p);
   }
   const poster=p.poster||(await fetchPoster(p.title,p.year,p.type))?.poster||null;
@@ -910,14 +1003,20 @@ function openDetail(id){
   const keep=sheetView&&sheetView.v==='detail'&&sheetView.id===id?{t:$('sheet').scrollTop,n:$('note')?.value}:null;
   openSheet({v:'detail',id}, `<div class="stack">${head(s?'Series':'Movie')}
     <div class="top"><span class="pic" ${en.poster?'':artAttr(en.title,en.year,kind(en))}>${pic(en.poster,en.title)}</span><div><h3>${esc(fullTitle(en))}</h3><p>${[en.year,seasonText(en)].filter(Boolean).map(esc).join(' · ')}</p>${en.date?`<p>${esc(dayName(en.date))}</p>`:''}</div></div>
-    <div class="row">${s?`<button class="btn hot" data-season="${esc(id)}" style="flex:1">Season ${nextSeason(en)} done</button>`:''}<button class="btn ${s?'':'hot'}" data-again="${esc(id)}" style="flex:1">Watched again</button></div>
-    <div><label class="lab" for="dRate">Your rating</label>${rateRow('dRate',en.rating)}</div>
+    <div class="row">${s&&moreSeasons(en)?`<button class="btn hot" data-season="${esc(id)}" style="flex:1">Season ${nextSeason(en)} done</button>`:''}<button class="btn ${s&&moreSeasons(en)?'':'hot'}" data-again="${esc(id)}" style="flex:1">Watched again</button></div>
+    ${s?`<div id="dSeasons">${seasonBox(new Set(seasonList(en)),en.tmdb)}</div>`:''}
+    <div class="split"><div><span class="lab" id="srcName">IMDb rating</span><strong id="srcScore">…</strong></div><div><span class="lab">My rating</span><strong id="mineScore">${rateTxt(en.rating)}</strong></div></div>
+    <div class="mine"><label class="lab" for="dRate">Change my rating</label><input type="range" id="dRate" min="0" max="10" step="0.5" value="${+en.rating||0}"></div>
     <div class="info">${ln?'':info('Category',en.category)}${info('Genre',(en.genres||[]).join(', '))}${info('Director',en.director)}${info('Cast',en.cast)}${info('Platform',en.platform)}${en.status&&en.status!=='Watched'?info('Status',en.status):''}${info('Before that',before)}</div>
     ${inC.length||ln?`<div class="chips">${ln?`<button class="chip" data-lang="${esc(ln)}">${esc(ln)}</button>`:''}${inC.map(c=>`<button class="chip" data-coll="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`:''}
     ${en.review?`<div class="quote">${esc(en.review)}</div>`:''}
     ${(en.comments||[]).map(c=>`<div class="quote">${esc(c.text)}<small>${esc(new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}<button data-cdel="${esc(c.id)}">Delete</button></small></div>`).join('')}
     <div class="row"><input type="text" id="note" placeholder="Write a note" aria-label="Write a note" style="flex:1;width:auto;min-width:0"><button class="btn" id="noteAdd">Save</button></div>
-    <div class="row"><button class="btn" id="dFav" style="flex:1">${en.fav?'♥ Favorite':'♡ Favorite'}</button><button class="btn" id="dEdit" style="flex:1">Edit</button><button class="btn red" id="dDel" style="flex:1">Delete</button></div></div>`);
+    <div class="row"><button class="btn" id="dFav" style="flex:1">${heart(en.fav)} Favorite</button><button class="btn" id="dEdit" style="flex:1">Edit</button><button class="btn red" id="dDel" style="flex:1">Delete</button></div></div>`);
+  const mineNow=()=>sheetView&&sheetView.v==='detail'&&sheetView.id===id;
+  const showScore=d=>{ if(!mineNow()) return; $('srcName').textContent=d&&d.r?'IMDb rating':d&&d.v?'TMDB rating':'IMDb rating'; $('srcScore').textContent=d&&d.r?d.r.toFixed(1):d&&d.v?d.v.toFixed(1):'–'; };
+  if(en.tmdb) loadScore(kind(en),en.tmdb).then(showScore); else showScore(null);
+  if(s&&en.tmdb&&!seasonsOf(en.tmdb)) loadSeasons(en).then(i=>{ if(i&&mineNow()) openDetail(id); }).catch(()=>{});
   if(keep){ $('sheet').scrollTop=keep.t; if(keep.n) $('note').value=keep.n; }
 }
 
@@ -970,7 +1069,11 @@ document.addEventListener('click',e=>{
   if(d.todo){ const x=todos.find(y=>y.id===d.todo); return x&&openPick({title:x.title,year:x.year,type:x.type,tmdb:x.tmdb||undefined,poster:x.poster,todo:x}); }
   if(d.pick) return openPick(found[d.pick]);
   if('manual' in d){ pick={title:$('find1').value.trim()}; return openEdit(null); }
-  if(d.s){ const s=+d.s; pick.seasons.has(s)?pick.seasons.delete(s):pick.seasons.add(s); return t.classList.toggle('on'); }
+  if(d.s||d.sall){ const inPick=!!t.closest('#pSeasons'), en=!inPick&&entries.find(x=>x.id===sheetView.id), set=inPick?pick.seasons:new Set(seasonList(en)), box=t.closest('#pSeasons,#dSeasons');
+    if(d.s) tapSeason(set,+d.s); else { set.clear(); if(d.sall==='1') box.querySelectorAll('[data-s]').forEach(b=>set.add(+b.dataset.s)); }
+    box.innerHTML=seasonBox(set,inPick?pick.tmdb||(pick.have&&pick.have.tmdb):en.tmdb); return inPick?undefined:saveEntry(setSeasons({...en},[...set])); }
+  if(d.fav){ const en=entries.find(x=>x.id===d.fav); return en&&saveEntry({...en,fav:!en.fav}); }
+  if(t.id==='omdbSave') return saveOmdb();
   if(d.d){ pick.date=d.d; $('pDate').value=''; [...$('pDays').querySelectorAll('.chip')].forEach(x=>x.classList.toggle('on',x===t)); return; }
   if(t.id==='pSave') return savePick();
   if(t.id==='pOld') return savePick(true);
@@ -983,15 +1086,23 @@ document.addEventListener('click',e=>{
   if(t.id==='noteAdd'){ const x=$('note').value.trim(); if(!x) return; $('note').value=''; return saveEntry({...en,comments:[...(en.comments||[]),{id:uid(),text:x,at:Date.now()}]}); }
   if(d.cdel) return saveEntry({...en,comments:en.comments.filter(c=>c.id!==d.cdel)});
 });
-$('sheet').addEventListener('input',e=>{ const i=e.target; if(i.type==='range'){ $(i.id+'Out').innerHTML=rateTxt(i.value); if(i.id==='pRate') pick.rating=+i.value; }
+$('sheet').addEventListener('input',e=>{ const i=e.target; if(i.type==='range'){ $(i.id==='dRate'?'mineScore':i.id+'Out').innerHTML=rateTxt(i.value); if(i.id==='pRate') pick.rating=+i.value; }
   if(i.id==='pDate'){ pick.date=i.value||localDay(); $('pDays').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.d===pick.date&&!i.value)); } });
 $('sheet').addEventListener('change',e=>{ if(e.target.id==='dRate'){ const en=entries.find(x=>x.id===sheetView.id); if(en) saveEntry({...en,rating:+e.target.value}); } });
+
+async function saveOmdb(){
+  const k=$('omdbKey').value.trim(), m=$('omdbMsg');
+  if(!k){ omdbKey=''; try{ localStorage.removeItem('nightreel-omdb'); }catch(e){} m.textContent='Removed. TMDB ratings are shown instead.'; return renderAll(); }
+  m.textContent='Checking…';
+  try{ const r=await omdb('tt0111161',k); if(!r) throw Error('No rating came back'); omdbKey=k; omdbStop=0; localStorage.setItem('nightreel-omdb',k); m.textContent='It works. IMDb ratings now show on this device.'; heroKey=''; renderAll(); }
+  catch(e){ m.textContent='That did not work: '+e.message; }
+}
 
 // ---------- stats ----------
 function renderStats(){
   const all=entries.flatMap(en=>[en.date,...(en.history||[]).map(h=>h.date)].filter(Boolean).map(date=>({date,k:kind(en)}))), today=localDay(), y=today.slice(0,4);
   const mon=dayAgo((new Date().getDay()+6)%7), cnt=f=>all.filter(f).length;
-  $('stats').innerHTML=[['Movies',entries.filter(e=>kind(e)==='movie').length],['Series',entries.filter(e=>kind(e)==='series').length],['Favorites',entries.filter(e=>e.fav).length],['This week',cnt(w=>w.date>=mon&&w.date<=today)],['This month',cnt(w=>w.date.slice(0,7)===today.slice(0,7))],['This year',cnt(w=>w.date.slice(0,4)===y)]].map(([l,n])=>`<div><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
+  $('stats').innerHTML=[['Movies',entries.filter(e=>seen(e)&&kind(e)==='movie').length],['Series',entries.filter(e=>seen(e)&&kind(e)==='series').length],['Favorites',entries.filter(e=>e.fav).length],['This week',cnt(w=>w.date>=mon&&w.date<=today)],['This month',cnt(w=>w.date.slice(0,7)===today.slice(0,7))],['This year',cnt(w=>w.date.slice(0,4)===y)]].map(([l,n])=>`<div><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
   const m=Array.from({length:12},()=>({movie:0,series:0})); all.forEach(w=>{ if(w.date.slice(0,4)===y) m[+w.date.slice(5,7)-1][w.k]++; });
   const top=Math.max(1,...m.flatMap(x=>[x.movie,x.series]));
   $('chart').innerHTML=m.map((x,i)=>`<div class="col"><div class="bars"><div class="bar" style="height:${x.movie/top*118}px" title="${x.movie} movies"></div><div class="bar series" style="height:${x.series/top*118}px" title="${x.series} series"></div></div><div class="mlabel">${'JFMAMJJASOND'[i]}</div></div>`).join('');
@@ -1074,7 +1185,7 @@ function importPending(){ const have=new Set(entries.map(e=>keyOf(e.title,e.year
   const got=new Map(); entries.forEach(e=>{ if(e.type==='series'){ const k=e.title.toLowerCase(); got.set(k,[...(got.get(k)||[]),...seasonList(e)]); } });
   return IMPORT_DATA.filter(r=>{ if(have.has(keyOf(r[0],r[1],r[3]))) return false;
     if(r[2]!=='series'||!isSeasonSub(r[3])) return true;
-    const g=got.get(r[0].toLowerCase()); return !(g && parseSeasons(r[3]).every(n=>g.includes(n))); }); }
+    const g=got.get(r[0].toLowerCase()); return !g; }); }
 function updateImportPanel(){ const n=importPending().length; if(!importRunning) $('importPanel').style.display = n?'':'none'; if($('importCount')) $('importCount').textContent=n; }
 let importRunning=false;
 $('importBtn').onclick = ()=>{
