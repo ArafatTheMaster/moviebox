@@ -24,13 +24,13 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 [hidden]{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 .page{display:none;padding-bottom:70px}
-body[data-tab=home] #home,body[data-tab=uni] #uni,body[data-tab=later] #later,body[data-tab=more] #more{display:block}
+body[data-tab=home] #home,body[data-tab=uni] #uni,body[data-tab=actors] #actors,body[data-tab=best] #best,body[data-tab=later] #later,body[data-tab=more] #more{display:block}
 
 /* navigation */
 .nav{position:fixed;z-index:40;top:0;left:0;right:0;height:72px;display:flex;align-items:center;gap:6px;padding:0 max(28px,calc((100vw - 1124px)/2));transition:background .2s}
 .nav.solid,body:not([data-tab=home]) .nav{background:var(--bg)}
 .brand{font-weight:800;font-size:21px;letter-spacing:-.04em;margin-right:auto}
-.nav .tab{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;font-weight:600;color:#d9dce2}
+.nav .tab{display:flex;align-items:center;gap:8px;padding:10px 14px;white-space:nowrap;border-radius:99px;font-weight:600;color:#d9dce2}
 .nav .tab svg{display:none}
 .nav .tab:hover{color:#fff}
 .nav .tab.on{background:rgba(255,255,255,.14);color:#fff}
@@ -125,7 +125,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hot);outline:none}
 .p .no + .t{margin-top:4px}
 .p.miss .pic img{filter:grayscale(1);opacity:.32}
 .p.miss .no,.p.miss .t{color:var(--dim)}
-.p.miss .m{color:var(--hot);font-weight:600}
+.yr{display:block;color:var(--dim);font-size:13px;margin-top:3px}.p.miss .m{margin-top:1px;color:var(--hot);font-weight:600}
 
 /* bottom sheet */
 #shade{position:fixed;inset:0;z-index:60;background:rgba(4,5,8,.72);display:none;align-items:center;justify-content:center;padding:28px}
@@ -153,6 +153,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--hot);outline:none}
 .rate{display:flex;align-items:center;gap:14px}
 .rate output{font-weight:800;font-size:22px;min-width:92px;letter-spacing:-.03em}
 input[type=range]{accent-color:var(--star);padding:0;min-height:44px;background:none!important;border:none}
+.small,.seg3{display:none}
+.filt{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0;margin:-16px 0 14px}
+.filt .pill small{font-size:13px;font-weight:600;opacity:.75;margin-left:4px}
+.pk{display:block;width:100%}
+.wish{display:inline-flex;align-items:center;min-height:36px;margin-top:6px;padding:0 13px;border-radius:99px;background:var(--card2);font-size:13px;font-weight:600;white-space:nowrap}
+.wish:hover{background:#2e3340}.wish.on{background:var(--text);color:var(--bg)}
+.who{display:flex;gap:20px;align-items:flex-end}.who>.pic{width:110px;flex-shrink:0}.who>div{min-width:0;flex:1}
+#whoRes:empty{display:none}#whoRes{margin-bottom:30px}#peopleBody .sec:first-child,#most .sec{margin-top:8px}
 .langs{display:flex;gap:8px;overflow-x:auto;margin:-8px 0 22px;padding:3px;scrollbar-width:none}.langs::-webkit-scrollbar{display:none}
 .lang{flex-shrink:0;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);font-weight:600}
 .lang small{color:var(--dim);font-size:13px;margin-left:3px}.lang.on{border-color:var(--hot);color:var(--hot)}
@@ -199,7 +207,11 @@ textarea{min-height:90px;resize:vertical}
   .page{padding-bottom:120px}
   .page:not(#home){padding-top:28px}
   .nav{top:auto;bottom:0;height:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#15181E!important;display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;border-top:1px solid var(--line)}
-  .brand{display:none}
+  .brand,.nav .wideonly{display:none}
+  .nav .big{display:none}.nav .small{display:block}
+  .seg3{display:flex;margin-bottom:24px}.seg3 .pill{padding:0 6px;font-size:14px}
+  body[data-tab=uni] .seg3 [data-tab=uni],body[data-tab=actors] .seg3 [data-tab=actors],body[data-tab=best] .seg3 [data-tab=best]{background:var(--text);color:var(--bg)}
+  .filt .pill{padding:0 10px;font-size:13.5px;flex:auto;white-space:nowrap}.wish{padding:0 11px;font-size:12.5px}.who{gap:14px}.who>.pic{width:86px}
   .nav .tab{flex-direction:column;gap:3px;font-size:12px;padding:5px 0;color:var(--dim)}
   .nav .tab svg{display:block}
   .nav .tab.on{background:none;color:var(--text)}.nav .tab.on svg{color:var(--hot)}
@@ -236,9 +248,11 @@ textarea{min-height:90px;resize:vertical}
 <nav class="nav" id="nav">
   <div class="brand">Night Reel</div>
   <button class="tab on" data-tab="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
-  <button class="tab" data-tab="uni"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M4 7v10"/></svg>Universes</button>
+  <button class="tab" data-tab="uni"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M4 7v10"/></svg><span class="big">Universes</span><span class="small">Explore</span></button>
+  <button class="tab wideonly" data-tab="actors">Actors</button>
+  <button class="tab wideonly" data-tab="best">Best rated</button>
   <button class="add" id="addBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
-  <button class="tab" data-tab="later"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Watch later</button>
+  <button class="tab" data-tab="later"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Wishlist</button>
   <button class="tab" data-tab="more"><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Stats</button>
 </nav>
 
@@ -257,10 +271,21 @@ textarea{min-height:90px;resize:vertical}
   </div>
 </section>
 
-<section class="page" id="uni"><div class="wrap" id="uniBody"></div></section>
+<section class="page" id="uni"><div class="wrap"><div class="pills seg3"><button class="pill" data-tab="uni">Universes</button><button class="pill" data-tab="actors">Actors</button><button class="pill" data-tab="best">Best rated</button></div><div id="uniBody"></div></div></section>
+
+<section class="page" id="actors"><div class="wrap"><div class="pills seg3"><button class="pill" data-tab="uni">Universes</button><button class="pill" data-tab="actors">Actors</button><button class="pill" data-tab="best">Best rated</button></div>
+  <h1 class="title">Actors</h1><p class="lead">Open anyone to see what you've watched and what you haven't.</p>
+  <div class="search" style="margin-bottom:20px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="whoQ" placeholder="Search any actor in the world" aria-label="Search any actor"></div>
+  <div class="grid" id="whoRes"></div>
+  <div class="langs" id="peopleSecs" style="margin-top:0"></div><div id="peopleBody"></div>
+</div></section>
+
+<section class="page" id="best"><div class="wrap"><div class="pills seg3"><button class="pill" data-tab="uni">Universes</button><button class="pill" data-tab="actors">Actors</button><button class="pill" data-tab="best">Best rated</button></div>
+  <h1 class="title">Best rated</h1><p class="lead">The best movies and series, and how many you've watched.</p><div id="bestBody"></div>
+</div></section>
 
 <section class="page" id="later"><div class="wrap">
-  <h1 class="title">Watch later</h1><p class="lead">Tap one when you've seen it and it moves to the top of Home.</p>
+  <h1 class="title">Wishlist</h1><p class="lead">Tap one when you've seen it and it moves to the top of Home.</p>
   <div class="grid" id="laterGrid"></div><div class="empty" id="laterEmpty" hidden>Nothing saved yet.<br><button class="btn hot" data-add>Find something</button></div>
 </div></section>
 
@@ -620,9 +645,9 @@ function autoColls(){
     left.filter(en=>!c.done.some(d=>d&&d.tmdb&&d.tmdb===en.tmdb)).forEach(en=>{ let at=c.items.findIndex(it=>it.year>y(en)); if(at<0) at=c.items.length; c.items.splice(at,0,{title:en.title,year:en.year,type:'movie'}); c.done.splice(at,0,en); });
     return c; }).filter(c=>c.items.length>1);
 }
-const stateOf = c=>c.tid?{items:c.items,done:c.done,n:c.done.filter(Boolean).length}:collState(c);
+const stateOf = c=>c.st||(c.tid?{items:c.items,done:c.done,n:c.done.filter(Boolean).length}:collState(c));
 const groupsOf = en=>[...COLLS,...autoColls()].filter(c=>stateOf(c).done.includes(en));
-const findColl = id=>COLLS.find(c=>c.id===id)||autoColls().find(c=>c.id===id);
+const findColl = id=>/^[pl]~/.test(id)?specialColl(id):COLLS.find(c=>c.id===id)||autoColls().find(c=>c.id===id);
 function collCard(c, s, big){
   const n=big?5:3, idx=s.items.map((_,i)=>i).sort((a,b)=>!!s.done[b]-!!s.done[a]||a-b).slice(0,n);
   return `<button class="uc ${c.group}" data-coll="${c.id}"><span class="fan">${idx.map(i=>{ const it=s.items[i], en=s.done[i]; return en&&en.poster?`<span>${pic(en.poster,it.title,'w185')}</span>`:`<span ${it.poster?'':artAttr(it.title,it.year,it.type)}>${it.poster?pic(it.poster,it.title,'w185'):''}</span>`; }).join('')}</span>
@@ -637,19 +662,144 @@ function renderUni(){
   $('uniBody').innerHTML=`<h1 class="title">Universes</h1><p class="lead">Everything in the right order, first to last.</p>${sec('Marvel',of('marvel'))}${sec('DC',[...dcTop,...dc.filter(x=>!dcTop.includes(x))])}<h2 class="sec">In parts</h2><div class="cards">${cards(parts)}</div>`;
   watchArt($('uniBody'));
 }
-let openColl=null;
+// ---------- actors and best-of lists ----------
+// [section, main film language, names]. The language tells apart people who share a name (Vijay, Yash, Vikram).
+const PEOPLE = [
+ ['Bollywood','hi','Shah Rukh Khan,Salman Khan,Aamir Khan,Hrithik Roshan,Ranbir Kapoor,Ranveer Singh,Akshay Kumar,Ajay Devgn,Amitabh Bachchan,Saif Ali Khan,Shahid Kapoor,Varun Dhawan,Vicky Kaushal,Kartik Aaryan,Ayushmann Khurrana,Rajkummar Rao,Irrfan Khan,Nawazuddin Siddiqui,Pankaj Tripathi,Manoj Bajpayee,Sushant Singh Rajput,Emraan Hashmi,John Abraham,Tiger Shroff,Sidharth Malhotra,Sanjay Dutt,Govinda,Deepika Padukone,Alia Bhatt,Kareena Kapoor Khan,Katrina Kaif,Priyanka Chopra Jonas,Aishwarya Rai Bachchan,Kajol,Madhuri Dixit,Rani Mukerji,Anushka Sharma,Kangana Ranaut,Shraddha Kapoor,Kriti Sanon,Vidya Balan,Taapsee Pannu,Tabu,Triptii Dimri,Kiara Advani'],
+ ['Tamil','ta','Dhanush,Suriya,Vijay,Vikram,Rajinikanth,Kamal Haasan,Ajith Kumar,Vijay Sethupathi,Karthi,Sivakarthikeyan,R. Madhavan,Jayam Ravi,Silambarasan,Arya,Vishal,Nayanthara,Trisha Krishnan,Sai Pallavi,Jyothika,Tamannaah Bhatia,Keerthy Suresh,Aishwarya Rajesh'],
+ ['Telugu','te','Prabhas,Allu Arjun,Mahesh Babu,Ram Charan,N. T. Rama Rao Jr.,Vijay Deverakonda,Nani,Pawan Kalyan,Chiranjeevi,Ravi Teja,Nagarjuna Akkineni,Venkatesh Daggubati,Rana Daggubati,Naga Chaitanya Akkineni,Adivi Sesh,Samantha Ruth Prabhu,Rashmika Mandanna,Anushka Shetty,Pooja Hegde,Kajal Aggarwal,Sreeleela'],
+ ['Malayalam','ml','Mohanlal,Mammootty,Fahadh Faasil,Dulquer Salmaan,Prithviraj Sukumaran,Tovino Thomas,Nivin Pauly,Asif Ali,Basil Joseph,Kunchacko Boban,Joju George,Suraj Venjaramoodu,Manju Warrier,Parvathy Thiruvothu,Nazriya Nazim,Nimisha Sajayan,Anna Ben,Kalyani Priyadarshan'],
+ ['Kannada','kn','Yash,Rishab Shetty,Rakshit Shetty,Sudeep,Puneeth Rajkumar,Darshan,Shiva Rajkumar,Upendra,Raj B. Shetty,Rukmini Vasanth'],
+ ['Bangla','bn','Shakib Khan,Chanchal Chowdhury,Mosharraf Karim,Afran Nisho,Jaya Ahsan,Nusraat Faria,Siam Ahmed,Jeet,Dev,Prosenjit Chatterjee,Parambrata Chattopadhyay,Abir Chatterjee,Anirban Bhattacharya,Soumitra Chatterjee,Uttam Kumar'],
+ ['Hollywood','en','Tom Cruise,Leonardo DiCaprio,Brad Pitt,Robert Downey Jr.,Tom Hanks,Will Smith,Johnny Depp,Christian Bale,Matt Damon,Keanu Reeves,Denzel Washington,Morgan Freeman,Robert De Niro,Al Pacino,Dwayne Johnson,Vin Diesel,Jason Statham,Ryan Reynolds,Ryan Gosling,Chris Hemsworth,Chris Evans,Hugh Jackman,Tom Hardy,Cillian Murphy,Timothée Chalamet,Joaquin Phoenix,Tom Holland,Jake Gyllenhaal,Samuel L. Jackson,Jackie Chan,Sylvester Stallone,Arnold Schwarzenegger,Harrison Ford,Daniel Craig,Scarlett Johansson,Margot Robbie,Emma Stone,Jennifer Lawrence,Angelina Jolie,Natalie Portman,Anne Hathaway,Emma Watson,Meryl Streep,Kate Winslet,Julia Roberts,Charlize Theron,Zendaya,Sandra Bullock,Ana de Armas,Florence Pugh,Gal Gadot'],
+ ['Korean','ko','Song Kang-ho,Ma Dong-seok,Lee Byung-hun,Gong Yoo,Hyun Bin,Choi Min-sik,Ha Jung-woo,Hwang Jung-min,Lee Jung-jae,Park Seo-jun,Lee Min-ho,Kim Soo-hyun,Park Bo-gum,Song Joong-ki,Son Ye-jin,Jun Ji-hyun,Bae Doona,Kim Tae-ri,Kim Go-eun,IU,Park Eun-bin']
+].map(([name,lang,l])=>({name,lang,people:l.split(',').map(n=>({n,lang,key:n+'|'+lang}))}));
+const LISTS = [
+ {id:'imdb',name:'IMDb Top 200',about:"The first 200 of IMDb's Top 250, copied in December 2026",big:1},
+ {id:'wm',name:'Best movies in the world',about:'Highest rated on TMDB',path:'movie/top_rated',big:1},
+ {id:'ws',name:'Best series in the world',about:'Highest rated on TMDB',path:'tv/top_rated',tv:1,big:1},
+ ...[['en','Hollywood'],['ko','Korean'],['hi','Hindi'],['ta','Tamil'],['te','Telugu'],['ml','Malayalam'],['kn','Kannada'],['bn','Bangla'],['ja','Japanese'],['zh','Chinese'],['tr','Turkish'],['es','Spanish'],['fr','French'],['it','Italian'],['fa','Iranian']].map(([l,n])=>({id:'m'+l,name:'Best '+n+' movies',about:'Highest rated on TMDB',lang:l})),
+ ...[['en','English'],['ko','Korean'],['hi','Hindi'],['ja','Japanese'],['tr','Turkish'],['es','Spanish'],['zh','Chinese']].map(([l,n])=>({id:'s'+l,name:'Best '+n+' series',about:'Highest rated on TMDB',lang:l,tv:1}))
+];
+const IMDB = "The Shawshank Redemption|1994;The Godfather|1972;The Dark Knight|2008;The Godfather Part II|1974;The Lord of the Rings: The Return of the King|2003;12 Angry Men|1957;Schindler's List|1993;The Lord of the Rings: The Fellowship of the Ring|2001;Pulp Fiction|1994;The Lord of the Rings: The Two Towers|2002;The Good, the Bad and the Ugly|1966;Forrest Gump|1994;Inception|2010;Fight Club|1999;The Empire Strikes Back|1980;The Matrix|1999;Interstellar|2014;GoodFellas|1990;One Flew Over the Cuckoo's Nest|1975;Se7en|1995;It's a Wonderful Life|1946;The Silence of the Lambs|1991;Saving Private Ryan|1998;Seven Samurai|1954;The Green Mile|1999;City of God|2002;Life Is Beautiful|1997;Terminator 2: Judgment Day|1991;Back to the Future|1985;Star Wars|1977;Gladiator|2000;Spirited Away|2001;The Pianist|2002;Kill Bill: The Whole Bloody Affair|2011;Parasite|2019;Grave of the Fireflies|1988;Harakiri|1962;The Lion King|1994;Psycho|1960;The Departed|2006;Whiplash|2014;The Prestige|2006;American History X|1998;Spider-Man: Across the Spider-Verse|2023;Cinema Paradiso|1988;Léon: The Professional|1994;Casablanca|1943;The Intouchables|2011;The Usual Suspects|1995;Django Unchained|2012;Alien|1979;Rear Window|1954;Modern Times|1936;Once Upon a Time in the West|1968;WALL·E|2008;City Lights|1931;Apocalypse Now|1979;Avengers: Infinity War|2018;Memento|2000;Dune: Part Two|2024;Raiders of the Lost Ark|1981;Spider-Man: Into the Spider-Verse|2018;The Lives of Others|2006;Sunset Boulevard|1950;Witness for the Prosecution|1957;Paths of Glory|1957;Inglourious Basterds|2009;The Shining|1980;The Great Dictator|1940;Aliens|1986;High and Low|1963;Avengers: Endgame|2019;Good Will Hunting|1997;12th Fail|2023;Coco|2017;Toy Story|1995;The Dark Knight Rises|2012;Amadeus|1984;Your Name.|2016;3 Idiots|2009;Braveheart|1995;Das Boot|1981;Princess Mononoke|1997;Wildwood|2026;The Odyssey|2026;Oldboy|2003;Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb|1964;Attack on Titan: THE LAST ATTACK|2024;American Beauty|1999;Capernaum|2018;Singin' in the Rain|1952;Once Upon a Time in America|1984;Joker|2019;Toy Story 3|2010;Return of the Jedi|1983;Come and See|1985;Incendies|2010;Requiem for a Dream|2000;Ikiru|1952;The Hunt|2012;Eternal Sunshine of the Spotless Mind|2004;The Apartment|1960;Lawrence of Arabia|1962;Heat|1995;Scarface|1983;Up|2009;Reservoir Dogs|1992;2001: A Space Odyssey|1968;Double Indemnity|1944;Like Stars on Earth|2007;North by Northwest|1959;Full Metal Jacket|1987;I Swear|2025;A Separation|2011;Die Hard|1988;Indiana Jones and the Last Crusade|1989;M|1931;To Kill a Mockingbird|1962;Amélie|2001;Citizen Kane|1941;Vertigo|1958;The Sting|1973;The Truman Show|1998;The Wolf of Wall Street|2013;A Clockwork Orange|1971;1917|2019;Metropolis|1927;Shutter Island|2010;Snatch|2000;Downfall|2004;L.A. Confidential|1997;Green Book|2018;Dangal|2016;Bicycle Thieves|1948;Judgment at Nuremberg|1961;Jurassic Park|1993;Batman Begins|2005;Oppenheimer|2023;Woman in the Dunes|1964;For a Few Dollars More|1965;There Will Be Blood|2007;Hamilton|2025;Some Like It Hot|1959;Taxi Driver|1976;The Father|2020;The Sixth Sense|1999;All About Eve|1950;The Kid|1921;Ran|1985;The Thing|1982;Prisoners|2013;Casino|1995;No Country for Old Men|2007;Top Gun: Maverick|2022;Kill Bill: Vol. 1|2003;Pan's Labyrinth|2006;Unforgiven|1992;A Beautiful Mind|2001;Howl's Moving Castle|2004;The Treasure of the Sierra Madre|1948;Klaus|2019;Finding Nemo|2003;Project Hail Mary|2026;Yojimbo|1961;The Elephant Man|1980;The Great Escape|1963;Demon Slayer: Kimetsu no Yaiba Infinity Castle|2025;Monty Python and the Holy Grail|1975;Dial M for Murder|1954;The Secret in Their Eyes|2009;Gone with the Wind|1939;Lock, Stock and Two Smoking Barrels|1998;Catch Me If You Can|2002;Chinatown|1974;V for Vendetta|2006;Dead Poets Society|1989;Inside Out|2015;Harry Potter and the Deathly Hallows: Part 2|2011;Trainspotting|1996;The Best of Youth|2003;Three Billboards Outside Ebbing, Missouri|2017;The Bridge on the River Kwai|1957;Rashomon|1950;Barry Lyndon|1975;Ben-Hur|1959;The Wild Robot|2024;Hacksaw Ridge|2016;Warrior|2011;Ratatouille|2007;Mad Max: Fury Road|2015;Million Dollar Baby|2004;Children of Heaven|1997;Fargo|1996;My Neighbor Totoro|1988;Gran Torino|2008;How to Train Your Dragon|2010;12 Years a Slave|2013;Memories of Murder|2003;Raging Bull|1980;The Grand Budapest Hotel|2014".split(';').map(x=>{ const i=x.lastIndexOf('|'); return {title:x.slice(0,i),year:+x.slice(i+1),type:'movie'}; });
+
+const store = (name)=>{ let d={}, t; try{ d=JSON.parse(localStorage.getItem(name)||'{}'); }catch(e){} return {d, keep(){ clearTimeout(t); t=setTimeout(()=>{ try{ localStorage.setItem(name,JSON.stringify(d)); }catch(e){} },900); }}; };
+const PS=store('nightreel-people'), LS=store('nightreel-lists'), MY=store('nightreel-mypeople');
+const WEEK=6048e5, asked={};
+const once = (k,fn)=>asked[k] ||= fn().catch(e=>{ console.warn(k,e.message); delete asked[k]; });
+const row = r=>[r.id,r.title||r.name,parseInt(r.release_date||r.first_air_date)||0,r.poster_path||''];
+const unrow = tv=>([id,title,year,p])=>({id,title,year,type:tv?'series':'movie',poster:p?TM+p:null});
+const past = r=>{ const d=r.release_date||r.first_air_date; return d&&d<=localDay(); };
+
+function loadPerson(p){
+  const have=PS.d[p.key]; if(have&&Date.now()-have.t<WEEK) return Promise.resolve(have);
+  return once('p'+p.key,()=>slot(async()=>{
+    let id=p.id||(have&&have.id), photo=have&&have.ph, name=p.n;
+    if(!id||photo===undefined){
+      const l=(await tmdb('search/person',{query:p.n})).results||[], act=l.filter(x=>x.known_for_department==='Acting'), same=act.filter(x=>norm(x.name)===norm(p.n));
+      const speaks=x=>(x.known_for||[]).some(k=>k.original_language===p.lang);
+      const hit=(p.id&&l.find(x=>x.id===p.id))||same.find(speaks)||act.find(speaks)||same[0]||act[0]; if(!hit) throw Error('nobody found');
+      id=hit.id; photo=hit.profile_path||'';
+    }
+    const c=(await tmdb(`person/${id}/movie_credits`,{})).cast||[], seen=new Set();
+    // real roles only: no documentaries, interviews, archive clips or tiny cameos
+    const m=c.filter(r=>past(r)&&!r.video&&!(r.genre_ids||[]).includes(99)&&!/\b(self|himself|herself|archive|uncredited|cameo)\b/i.test(r.character||'')&&!((r.order??0)>14)&&(r.poster_path||r.vote_count>0)&&!seen.has(r.id)&&seen.add(r.id))
+      .sort((a,b)=>b.release_date.localeCompare(a.release_date)).map(row);
+    PS.d[p.key]={id,n:name,ph:photo||'',m,t:Date.now()}; PS.keep(); return PS.d[p.key];
+  }));
+}
+function loadList(l){
+  if(l.id==='imdb') return Promise.resolve(true);
+  const have=LS.d[l.id]; if(have&&Date.now()-have.t<WEEK) return Promise.resolve(have);
+  return once('l'+l.id,()=>slot(async()=>{
+    const get=(page,min)=>l.path?tmdb(l.path,{page}):tmdb('discover/'+(l.tv?'tv':'movie'),{page,with_original_language:l.lang,sort_by:'vote_average.desc','vote_count.gte':min,...(l.tv?{without_genres:'10764,10767,10763'}:{without_genres:'99,10402'})});
+    let min=0, first;
+    // small industries have fewer votes, so ask for as many votes as still leaves a decent list
+    if(l.path) first=await get(1); else for(min of [2000,500,150,50,20,8]){ first=await get(1,min); if(first.total_results>=60) break; }
+    const rest=await Promise.all([2,3,4,5].filter(n=>n<=first.total_pages).map(n=>get(n,min))), seen=new Set();
+    LS.d[l.id]={t:Date.now(),m:[first,...rest].flatMap(x=>x.results).filter(r=>past(r)&&!seen.has(r.id)&&seen.add(r.id)).map(row)}; LS.keep(); return LS.d[l.id];
+  }));
+}
+
+// one quick lookup table for "have I watched this?"
+let idxOf=null, idx;
+function findWatched(it){
+  if(idxOf!==entries){ idxOf=entries; idx={id:new Map(),name:new Map()}; [...entries].reverse().forEach(en=>{ const k=kind(en); if(en.tmdb) idx.id.set(k+en.tmdb,en); entryKeys(en).forEach(n=>{ const q=k+n; if(!idx.name.has(q)) idx.name.set(q,[]); idx.name.get(q).push(en); }); }); }
+  const id=it.id||artCache[[it.title,it.year,it.type].join('|')]?.id;
+  return (id&&idx.id.get(it.type+id))||(idx.name.get(it.type+norm(it.title))||[]).find(en=>{ const y=parseInt(en.year); return y?Math.abs(y-it.year)<=1:it.type==='series'; })||null;
+}
+const madeState = items=>{ const done=items.map(findWatched); return {items,done,n:done.filter(Boolean).length}; };
+const allPeople = ()=>[...Object.values(MY.d),...PEOPLE.flatMap(s=>s.people)];
+let guest=null; // someone opened from search
+function specialColl(id){
+  if(id.startsWith('p~')){ const p=(guest&&guest.key===id.slice(2)&&guest)||allPeople().find(p=>p.key===id.slice(2)); if(!p) return; const d=PS.d[p.key];
+    return {id,group:'part',name:p.n,about:'Every movie, newest first',person:p,photo:d?.ph,load:()=>loadPerson(p),st:d&&madeState(d.m.map(unrow()))}; }
+  if(id.startsWith('l~')){ const l=LISTS.find(l=>l.id===id.slice(2)); if(!l) return; const d=LS.d[l.id];
+    return {id,group:'part',name:l.name,about:l.about,rank:1,load:()=>loadList(l),st:l.id==='imdb'?madeState(IMDB):d&&madeState(d.m.map(unrow(l.tv)))}; }
+}
+
+const face = p=>{ const d=PS.d[p.key]; return `<button class="p" data-coll="p~${esc(p.key)}" data-face="${esc(p.key)}">${faceIn(p,d)}</button>`; };
+const faceIn = (p,d)=>`<span class="pic">${pic(d&&d.ph?TM+d.ph:'',p.n)}</span><span class="t">${esc(p.n)}</span><span class="m">${d?(s=>`${s.n} of ${s.items.length} watched`)(madeState(d.m.map(unrow()))):'…'}</span>`;
+let section='all', peopleRun=0;
+async function renderPeople(){
+  if(document.body.dataset.tab!=='actors') return;
+  const run=++peopleRun, secs=[...(Object.keys(MY.d).length?[{name:'Your picks',people:Object.values(MY.d)}]:[]),...PEOPLE].filter(s=>section==='all'||s.name===section);
+  const most=()=>allPeople().filter((p,i,a)=>PS.d[p.key]&&a.findIndex(x=>x.key===p.key)===i).map(p=>[p,madeState(PS.d[p.key].m.map(unrow())).n]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  $('peopleBody').innerHTML=(section==='all'?'<div id="most"></div>':'')+secs.map(s=>`<h2 class="sec">${s.name}</h2><div class="grid">${s.people.map(face).join('')}</div>`).join('');
+  $('peopleSecs').innerHTML=['all',...PEOPLE.map(s=>s.name)].map(n=>`<button class="lang ${n===section?'on':''}" data-sec="${n}">${n==='all'?'Everyone':n}</button>`).join('');
+  const showMost=()=>{ const l=most(); if($('most')&&l.length) $('most').innerHTML=`<h2 class="sec">You watched most</h2><div class="grid">${l.map(x=>face(x[0])).join('')}</div>`; };
+  showMost();
+  const missing=secs.flatMap(s=>s.people).filter(p=>!PS.d[p.key]||Date.now()-PS.d[p.key].t>=WEEK); if(!missing.length) return;
+  await Promise.all(missing.map(async p=>{ const d=await loadPerson(p); if(run!==peopleRun) return;
+    document.querySelectorAll('[data-face]').forEach(b=>{ if(b.dataset.face===p.key) d?b.innerHTML=faceIn(p,d):b.querySelector('.m').textContent='Not found'; }); }));
+  if(run===peopleRun) showMost();
+}
+let peopleTimer, peopleAsk=0;
+$('whoQ').oninput=()=>{ clearTimeout(peopleTimer); peopleTimer=setTimeout(async()=>{
+  const q=$('whoQ').value.trim(), run=++peopleAsk; $('whoRes').innerHTML=''; $('peopleBody').hidden=$('peopleSecs').hidden=!!q; if(!q) return;
+  try{ const l=((await tmdb('search/person',{query:q})).results||[]).filter(x=>x.known_for_department==='Acting').slice(0,18); if(run!==peopleAsk) return;
+    $('whoRes').innerHTML=l.map(x=>`<button class="p" data-who="${esc(JSON.stringify([x.id,x.name,x.profile_path||'']))}"><span class="pic">${pic(x.profile_path?TM+x.profile_path:'',x.name)}</span><span class="t">${esc(x.name)}</span><span class="m">${esc((x.known_for||[]).map(k=>k.title||k.name).slice(0,1).join(''))}</span></button>`).join('')||'<p class="note">Nobody found with that name.</p>'; }
+  catch(e){ $('whoRes').innerHTML='<p class="note">Search is not working right now.</p>'; } },300); };
+
+function listCard(l){ const c=specialColl('l~'+l.id), s=c.st;
+  return `<button class="uc part" data-coll="l~${l.id}"><span class="fan">${Array.from({length:l.big?5:3},(_,i)=>{ const it=s&&s.items[i]; return it?`<span ${it.poster?'':artAttr(it.title,it.year,it.type)}>${it.poster?pic(it.poster,it.title,'w185'):''}</span>`:'<span></span>'; }).join('')}</span><span><h3>${esc(l.name)}</h3><span class="c">${s?`${s.n} of ${s.items.length} watched`:'…'}</span></span></button>`; }
+let bestRun=0;
+function renderBest(){
+  if(document.body.dataset.tab!=='best') return;
+  const run=++bestRun, draw=()=>{ if(run!==bestRun) return; $('bestBody').innerHTML=`<div class="cards big">${LISTS.filter(l=>l.big).map(listCard).join('')}</div><h2 class="sec">Movies by language</h2><div class="cards">${LISTS.filter(l=>!l.big&&!l.tv).map(listCard).join('')}</div><h2 class="sec">Series by language</h2><div class="cards">${LISTS.filter(l=>!l.big&&l.tv).map(listCard).join('')}</div>`; watchArt($('bestBody')); };
+  draw(); const need=LISTS.filter(l=>l.id!=='imdb'&&!(LS.d[l.id]&&Date.now()-LS.d[l.id].t<WEEK)); if(!need.length) return;
+  let t; need.forEach(l=>loadList(l).then(()=>{ clearTimeout(t); t=setTimeout(draw,250); }));
+}
+
+// ---------- wishlist ----------
+const wished = it=>todos.find(t=>t.type===it.type&&((it.id&&t.tmdb===it.id)||(norm(t.title)===norm(it.title)&&(!t.year||!it.year||Math.abs(t.year-it.year)<=1))));
+function toggleWish(it){
+  const w=wished(it); if(w){ dropDoc('watchlist',w.id); return toast(`${it.title} taken off your wishlist`,()=>saveTodo(w)); }
+  const a=artCache[[it.title,it.year,it.type].join('|')];
+  saveTodo({id:uid(),title:it.title,year:String(it.year||''),type:it.type,category:null,priority:'Normal',note:null,tmdb:it.id||a?.id||null,poster:it.poster||(a?.p?TM+a.p:null),createdAt:Date.now()}); toast(`${it.title} is on your wishlist`);
+}
+
+let openColl=null, show='all';
 function renderColl(){
   const c=openColl&&findColl(openColl); if(!c) return;
-  const s=stateOf(c), top=$('coll').scrollTop;
-  $('coll').innerHTML=`<div class="chead ${c.group}"><div class="wrap"><button class="back" data-close><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>${esc(c.name)}</h2><p>${c.about?esc(c.about)+'. ':''}${s.n} of ${s.items.length} watched.</p><div class="meter"><i style="width:${s.n/s.items.length*100}%"></i></div></div></div>
-  <div class="wrap page" style="display:block;padding-top:0"><div class="grid">${s.items.map((it,i)=>{ const en=s.done[i];
-    return en?`<button class="p" data-open="${esc(en.id)}"><span class="pic">${pic(en.poster,it.title)}</span><span class="no">${i+1}</span><span class="t">${esc(it.title)}</span><span class="m">${it.year||''}${it.type==='series'?' · Series':''}${en.rating>0?` · <span class="st">★</span> ${(+en.rating).toFixed(1)}`:''}</span></button>`
-      :`<button class="p miss" data-miss="${i}"><span class="pic" ${it.poster?'':artAttr(it.title,it.year,it.type)}>${pic(it.poster,it.title)}</span><span class="no">${i+1}</span><span class="t">${esc(it.title)}</span><span class="m">${it.year}${it.type==='series'?' · Series':''} · Add</span></button>`; }).join('')}</div></div>`;
+  const top=$('coll').scrollTop, me=c.person, pinned=me&&(MY.d[me.key]||PEOPLE.some(x=>x.people.some(p=>p.key===me.key)));
+  const head=(text,n)=>`<div class="chead ${c.group}"><div class="wrap"><button class="back" data-close><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="${me?'who':''}">${me?`<span class="pic">${pic(c.photo?TM+c.photo:'',c.name)}</span>`:''}<div><h2>${esc(c.name)}</h2><p>${text}</p><div class="meter"><i style="width:${n}%"></i></div></div></div>${me&&!pinned?'<button class="btn glass" id="pin" style="margin-top:16px">Keep in Actors</button>':''}</div></div>`;
+  if(c.load&&!c.st){
+    $('coll').innerHTML=head('Loading…',0); const id=openColl;
+    c.load().then(ok=>{ if(openColl!==id) return; ok?renderColl():$('coll').innerHTML=head('Could not load this. Check your internet and try again.',0); }); return;
+  }
+  const s=stateOf(c), N=s.items.length, list=s.items.map((it,i)=>({it,i,en:s.done[i]})).filter(x=>show==='all'||(show==='yes')===!!x.en), num=!me;
+  $('coll').innerHTML=head(`${c.about?esc(c.about)+'. ':''}${s.n} of ${N} watched.`, N?s.n/N*100:0)+`
+  <div class="wrap page" style="display:block;padding-top:0"><div class="filt"><div class="pills">${[['all','All',N],['yes','Watched',s.n],['no','Not watched yet',N-s.n]].map(([v,l,n])=>`<button class="pill ${v===show?'on':''}" data-show="${v}">${l} <small>${n}</small></button>`).join('')}</div></div>
+  <div class="grid">${list.map(({it,i,en})=>{ const no=num?`<span class="no">${i+1}</span>`:'', yr=`${it.year||''}${it.type==='series'?' · Series':''}`;
+    if(en) return `<button class="p" data-open="${esc(en.id)}"><span class="pic">${pic(en.poster||it.poster,it.title)}</span>${no}<span class="t">${esc(it.title)}</span><span class="m">${yr}${en.rating>0?` · <span class="st">★</span> ${(+en.rating).toFixed(1)}`:''}</span></button>`;
+    const w=wished(it); return `<div class="p miss"><button class="pk" data-miss="${i}"><span class="pic" ${it.poster?'':artAttr(it.title,it.year,it.type)}>${pic(it.poster,it.title)}</span>${no}<span class="t">${esc(it.title)}</span><span class="yr">${yr}</span><span class="m">Not watched</span></button><button class="wish ${w?'on':''}" data-wish="${i}" aria-pressed="${!!w}">${w?'✓ Wishlist':'+ Wishlist'}</button></div>`; }).join('')||`<p class="note">${show==='no'?"You've watched them all.":'Nothing here yet.'}</p>`}</div></div>`;
   $('coll').scrollTop=top; watchArt($('coll'));
 }
 
 // ---------- watch later ----------
 function renderLater(){
+  renderColl();
   $('laterGrid').innerHTML=todos.map(t=>`<button class="p" data-todo="${esc(t.id)}"><span class="pic">${pic(t.poster,t.title)}</span><span class="t">${esc(t.title)}</span><span class="m">${esc(t.note||t.year||(t.type==='series'?'Series':'Movie'))}</span></button>`).join('');
   $('laterEmpty').hidden=!!todos.length;
 }
@@ -663,7 +813,7 @@ function back(){ if(layers.length) history.back(); }
 addEventListener('popstate',()=>{ const l=layers.pop(); if(l) hide(l); lock(); });
 function openSheet(view, html){ if(!sheetView) $('toast').classList.remove('open'); sheetView=view; $('sheet').innerHTML=html; $('sheet').scrollTop=0; $('shade').classList.add('open'); push('sheet'); watchArt($('sheet')); }
 const head = t=>`<div class="shead"><h3>${esc(t)}</h3><button class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
-function goTab(t){ document.body.dataset.tab=t; document.querySelectorAll('.nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); scrollTo(0,0); if(t==='uni') renderUni(); }
+function goTab(t){ document.body.dataset.tab=t; document.querySelectorAll('.nav .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(innerWidth<=760&&b.dataset.tab==='uni'&&(t==='actors'||t==='best')))); scrollTo(0,0); renderUni(); renderPeople(); renderBest(); }
 addEventListener('scroll',()=>$('nav').classList.toggle('solid',scrollY>40),{passive:true});
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('confirm').classList.contains('open')) $('confirm').classList.remove('open'); else back(); } });
 $('shade').addEventListener('mousedown',e=>{ if(e.target===$('shade')) back(); });
@@ -717,7 +867,7 @@ function openPick(item){
   const onTop=act('pSave','Put it on top','I know when I watched it. Uses the date above.');
   const already=have&&item.type==='movie'?'':act('pOld','Already watched',have?'Only adds the season. Home order stays the same.':"I don't remember when. Home order stays the same.");
   // inside a universe the safe choice comes first
-  const acts=(openColl?already+onTop:onTop+already)+(item.todo||have?'':act('pLater','Watch later',"I haven't seen it yet. Save it for later."))+(item.todo?act('pDrop','Remove','Take it off Watch later.'):'');
+  const acts=(openColl?already+onTop:onTop+already)+(item.todo||have?'':act('pLater','Wishlist',"I haven't seen it yet. Save it for later."))+(item.todo?act('pDrop','Remove','Take it off Wishlist.'):'');
   openSheet({v:'pick'}, `<div class="stack">${head(have?'Watched it again?':'Add this')}
     <div class="top"><span class="pic" ${item.poster?'':artAttr(item.title,item.year,item.type)}>${pic(item.poster,item.title)}</span><div><h3>${esc(item.title)}</h3><p>${[item.year,item.type==='series'?'Series':'Movie'].filter(Boolean).join(' · ')}</p>${have&&have.date?`<p>Last watched ${esc(dayName(have.date).replace(/^(Today|Yesterday)$/,m=>m.toLowerCase()))}</p>`:''}</div></div>
     ${item.type==='series'?`<div><span class="lab">Which season?</span><div class="chips" id="pSeasons">${Array.from({length:max},(_,i)=>`<button class="chip ${pick.seasons.has(i+1)?'on':''}" data-s="${i+1}">${i+1}</button>`).join('')}</div></div>`:''}
@@ -755,7 +905,7 @@ const saveTodo = async t=>{ try{ await setDoc(doc(db,'watchlist',t.id),t); }catc
 // ---------- details ----------
 function openDetail(id){
   const en=entries.find(x=>x.id===id); if(!en) return;
-  const s=kind(en)==='series', inC=groupsOf(en), ln=langOf(en), info=(l,v)=>v?`<div><b>${l}</b><span>${esc(v)}</span></div>`:'';
+  const s=kind(en)==='series', who=en.tmdb&&!s?allPeople().filter(p=>PS.d[p.key]?.m.some(r=>r[0]===en.tmdb)).slice(0,6):[], inC=[...groupsOf(en),...who.map(p=>({id:'p~'+p.key,name:p.n}))], ln=langOf(en), info=(l,v)=>v?`<div><b>${l}</b><span>${esc(v)}</span></div>`:'';
   const before=(en.history||[]).map(h=>dayName(h.date)).filter(Boolean).reverse().join(', ');
   const keep=sheetView&&sheetView.v==='detail'&&sheetView.id===id?{t:$('sheet').scrollTop,n:$('note')?.value}:null;
   openSheet({v:'detail',id}, `<div class="stack">${head(s?'Series':'Movie')}
@@ -763,7 +913,7 @@ function openDetail(id){
     <div class="row">${s?`<button class="btn hot" data-season="${esc(id)}" style="flex:1">Season ${nextSeason(en)} done</button>`:''}<button class="btn ${s?'':'hot'}" data-again="${esc(id)}" style="flex:1">Watched again</button></div>
     <div><label class="lab" for="dRate">Your rating</label>${rateRow('dRate',en.rating)}</div>
     <div class="info">${ln?'':info('Category',en.category)}${info('Genre',(en.genres||[]).join(', '))}${info('Director',en.director)}${info('Cast',en.cast)}${info('Platform',en.platform)}${en.status&&en.status!=='Watched'?info('Status',en.status):''}${info('Before that',before)}</div>
-    ${inC.length||ln?`<div class="chips">${ln?`<button class="chip" data-lang="${esc(ln)}">${esc(ln)}</button>`:''}${inC.map(c=>`<button class="chip" data-coll="${c.id}">${esc(c.name)}</button>`).join('')}</div>`:''}
+    ${inC.length||ln?`<div class="chips">${ln?`<button class="chip" data-lang="${esc(ln)}">${esc(ln)}</button>`:''}${inC.map(c=>`<button class="chip" data-coll="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`:''}
     ${en.review?`<div class="quote">${esc(en.review)}</div>`:''}
     ${(en.comments||[]).map(c=>`<div class="quote">${esc(c.text)}<small>${esc(new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}<button data-cdel="${esc(c.id)}">Delete</button></small></div>`).join('')}
     <div class="row"><input type="text" id="note" placeholder="Write a note" aria-label="Write a note" style="flex:1;width:auto;min-width:0"><button class="btn" id="noteAdd">Save</button></div>
@@ -801,25 +951,30 @@ function openEdit(en){
 // ---------- taps ----------
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t) return; const d=t.dataset;
-  if(t.closest('.nav')&&d.tab) return goTab(d.tab);
+  if(d.tab) return goTab(d.tab);
+  if(d.sec){ section=d.sec; return renderPeople(); }
+  if(d.show){ show=d.show; $('coll').scrollTop=0; return renderColl(); }
+  if(d.wish) return toggleWish(stateOf(findColl(openColl)).items[d.wish]);
+  if(d.who){ const [id,n,ph]=JSON.parse(d.who); guest=allPeople().find(p=>PS.d[p.key]?.id===id)||{n,id,lang:'',key:'id'+id}; d.coll='p~'+guest.key; }
+  if(t.id==='pin'){ const p=specialColl(openColl).person; MY.d[p.key]={n:p.n,id:p.id,lang:'',key:p.key}; MY.keep(); renderColl(); renderPeople(); return toast(`${p.n} is in Actors now`); }
   if(t.id==='addBtn'||'add' in d) return openAdd(d.add||'');
   if('close' in d) return back();
   if(d.again) return again(d.again);
   if(d.season) return seasonDone(d.season);
   if(d.open) return openDetail(d.open);
   if(d.lang){ lang=lang===d.lang&&!sheetView?'':d.lang; shown=60; if(sheetView){ const deep=layers.length; history.go(-deep); layers.splice(0).forEach(hide); lock(); goTab('home'); } return renderHome(); }
-  if(d.coll){ const go=()=>{ openColl=d.coll; $('coll').classList.add('open'); $('coll').scrollTop=0; push('coll'); renderColl(); };
-    if(sheetView&&layers.includes('coll')){ openColl=d.coll; renderColl(); $('coll').scrollTop=0; return back(); }
+  if(d.coll){ const go=()=>{ openColl=d.coll; show='all'; $('coll').classList.add('open'); $('coll').scrollTop=0; push('coll'); renderColl(); };
+    if(sheetView&&layers.includes('coll')){ openColl=d.coll; show='all'; renderColl(); $('coll').scrollTop=0; return back(); }
     if(sheetView){ addEventListener('popstate',()=>setTimeout(go),{once:true}); return back(); } return go(); }
   if(d.miss){ const it=stateOf(findColl(openColl)).items[d.miss], a=artCache[[it.title,it.year,it.type].join('|')]; return openPick({title:it.title,year:String(it.year),type:it.type,tmdb:it.id||a?.id,poster:it.poster||(a?.p?TM+a.p:null)}); }
-  if(d.todo){ const x=todos.find(y=>y.id===d.todo); return x&&openPick({title:x.title,year:x.year,type:x.type,poster:x.poster,todo:x}); }
+  if(d.todo){ const x=todos.find(y=>y.id===d.todo); return x&&openPick({title:x.title,year:x.year,type:x.type,tmdb:x.tmdb||undefined,poster:x.poster,todo:x}); }
   if(d.pick) return openPick(found[d.pick]);
   if('manual' in d){ pick={title:$('find1').value.trim()}; return openEdit(null); }
   if(d.s){ const s=+d.s; pick.seasons.has(s)?pick.seasons.delete(s):pick.seasons.add(s); return t.classList.toggle('on'); }
   if(d.d){ pick.date=d.d; $('pDate').value=''; [...$('pDays').querySelectorAll('.chip')].forEach(x=>x.classList.toggle('on',x===t)); return; }
   if(t.id==='pSave') return savePick();
   if(t.id==='pOld') return savePick(true);
-  if(t.id==='pLater'){ const p=pick; back(); saveTodo({id:uid(),title:p.title,year:p.year||'',type:p.type,category:null,priority:'Normal',note:null,poster:p.poster||null,createdAt:Date.now()}); return toast('Saved for later'); }
+  if(t.id==='pLater'){ const p=pick; back(); saveTodo({id:uid(),title:p.title,year:p.year||'',type:p.type,category:null,priority:'Normal',note:null,tmdb:p.tmdb||null,poster:p.poster||null,createdAt:Date.now()}); return toast('Added to your wishlist'); }
   if(t.id==='pDrop'){ const x=pick.todo; back(); dropDoc('watchlist',x.id); return toast(`${x.title} removed`,()=>saveTodo(x)); }
   const en=sheetView&&sheetView.v==='detail'&&entries.find(x=>x.id===sheetView.id); if(!en) return;
   if(t.id==='dFav') return saveEntry({...en,fav:!en.fav});
@@ -845,7 +1000,7 @@ function renderStats(){
   setTimeout(()=>watchArt($('favs')));
   $('favs').innerHTML=entries.filter(e=>e.fav).sort((a,b)=>b.rating-a.rating).map(posterCard).join('')||'<span class="lbl">None yet</span>';
 }
-function renderAll(){ renderHome(); renderUni(); renderColl(); renderStats(); updateImportPanel(); if(sheetView&&sheetView.v==='detail'&&entries.some(e=>e.id===sheetView.id)) openDetail(sheetView.id); }
+function renderAll(){ renderHome(); renderUni(); renderPeople(); renderBest(); renderColl(); renderStats(); updateImportPanel(); if(sheetView&&sheetView.v==='detail'&&entries.some(e=>e.id===sheetView.id)) openDetail(sheetView.id); }
 
 // ================= EXPORT / IMPORT FILES =================
 function download(name,text,mime){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:mime})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); }
