@@ -153,6 +153,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--hot);outline:none}
 .rate{display:flex;align-items:center;gap:14px}
 .rate output{font-weight:800;font-size:22px;min-width:92px;letter-spacing:-.03em}
 input[type=range]{accent-color:var(--star);padding:0;min-height:44px;background:none!important;border:none}
+.acts{display:grid;gap:10px}
+.act{padding:13px 18px;border-radius:16px;background:var(--card2);min-height:64px}
+.act:hover{background:#2e3340}
+.act b,.act small{display:block}.act b{font-size:16px}.act small{font-size:14px;color:var(--dim)}
+.act:first-child{background:var(--hot);color:var(--hotink)}.act:first-child:hover{background:#ff8159}.act:first-child small{color:#40170a}
+.hint{display:block;color:var(--dim);font-size:13px;margin-top:6px}
 .info{display:grid;gap:7px}.info div{display:flex;gap:12px}
 .info b{font-weight:500;color:var(--dim);min-width:96px}
 .quote{white-space:pre-wrap;background:var(--card2);padding:13px 15px;border-radius:var(--r);overflow-wrap:anywhere}
@@ -618,18 +624,29 @@ function openPick(item){
   const have=item.en||logged(item);
   pick={...item,have,date:localDay(),rating:have&&have.rating>0?+have.rating:0,seasons:new Set(item.type==='series'?[have?nextSeason(have):1]:[])};
   const max=Math.max(10,...pick.seasons)+(have?1:0);
+  const act=(id,name,why)=>`<button class="act" id="${id}"><b>${name}</b><small>${why}</small></button>`;
+  const onTop=act('pSave','Put it on top','I know when I watched it. Uses the date above.');
+  const already=have&&item.type==='movie'?'':act('pOld','Already watched',have?'Only adds the season. Home order stays the same.':"I don't remember when. Home order stays the same.");
+  // inside a universe the safe choice comes first
+  const acts=(openColl?already+onTop:onTop+already)+(item.todo||have?'':act('pLater','Watch later',"I haven't seen it yet. Save it for later."))+(item.todo?act('pDrop','Remove','Take it off Watch later.'):'');
   openSheet({v:'pick'}, `<div class="stack">${head(have?'Watched it again?':'Add this')}
     <div class="top"><span class="pic" ${item.poster?'':artAttr(item.title,item.year,item.type)}>${pic(item.poster,item.title)}</span><div><h3>${esc(item.title)}</h3><p>${[item.year,item.type==='series'?'Series':'Movie'].filter(Boolean).join(' · ')}</p>${have&&have.date?`<p>Last watched ${esc(dayName(have.date).replace(/^(Today|Yesterday)$/,m=>m.toLowerCase()))}</p>`:''}</div></div>
     ${item.type==='series'?`<div><span class="lab">Which season?</span><div class="chips" id="pSeasons">${Array.from({length:max},(_,i)=>`<button class="chip ${pick.seasons.has(i+1)?'on':''}" data-s="${i+1}">${i+1}</button>`).join('')}</div></div>`:''}
     <div><span class="lab">When?</span><div class="chips" id="pDays"><button class="chip on" data-d="${localDay()}">Today</button><button class="chip" data-d="${dayAgo(1)}">Yesterday</button><input type="date" id="pDate" max="${localDay()}" aria-label="Another day"></div></div>
     <div><label class="lab" for="pRate">Your rating <small>(optional)</small></label>${rateRow('pRate',pick.rating)}</div>
-    <div class="row"><button class="btn hot" id="pSave" style="flex:1">Put it on top</button>${item.todo||have?'':'<button class="btn" id="pLater" style="flex:1">Watch later</button>'}${item.todo?'<button class="btn red" id="pDrop" style="flex:1">Remove</button>':''}</div></div>`);
+    <div class="acts">${acts}</div></div>`);
 }
 const rateTxt = v=>v>0?`<span class="st">★</span> ${(+v).toFixed(1)}`:'None';
 const rateRow = (id,v)=>`<div class="rate"><output id="${id}Out">${rateTxt(v)}</output><input type="range" id="${id}" min="0" max="10" step="0.5" value="${+v||0}"></div>`;
-async function savePick(){
-  const p=pick; $('pSave').disabled=true;
+// a stamp older than everything else, so a title without a date never jumps ahead
+const lastStamp = ()=>entries.reduce((m,e)=>stampOf(e)>0?Math.min(m,stampOf(e)):m, Date.now())-1;
+async function savePick(old=false){
+  const p=pick; if(p.busy) return; p.busy=true; if(old) p.date='';
   const S=[...p.seasons];
+  if(p.have&&old){
+    const u=withSeasons({...p.have},S); if(p.rating) u.rating=p.rating;
+    back(); toast(`${p.title} updated`,()=>saveEntry(p.have)); await saveEntry(u); return finishTodo(p);
+  }
   if(p.have){
     let u=bumped(p.have, p.type==='series'&&S.some(s=>!seasonList(p.have).includes(s))?'season':'again', p.date); if(p.rating) u.rating=p.rating; if(p.type==='series') u=withSeasons(u,S);
     showTop(u.id); toast(`${p.title} is on top`,()=>saveEntry(p.have)); await saveEntry(u); return finishTodo(p);
@@ -637,8 +654,9 @@ async function savePick(){
   const poster=p.poster||(await fetchPoster(p.title,p.year,p.type))?.poster||null;
   let coll=null; try{ if(p.type==='movie'&&p.tmdb){ const d=await tmdb('movie/'+p.tmdb,{}); if(d.belongs_to_collection) coll={id:d.belongs_to_collection.id,name:d.belongs_to_collection.name}; } }catch(e){}
   S.sort((a,b)=>a-b);
-  const en={id:uid(),title:p.title,year:String(p.year||''),subtitle:null,type:p.type,season:S.at(-1)??null,seasons:S,part:null,rating:p.rating,date:p.date,fav:false,poster,category:null,genres:[],director:null,cast:null,platform:null,status:'Watched',review:null,comments:[],history:[],coll,createdAt:Date.now(),watchedAt:Date.now()};
-  showTop(en.id); toast(p.date===localDay()?`${en.title} is on top`:`${en.title} added`,()=>{ dropDoc('entries',en.id); if(p.todo) saveTodo(p.todo); });
+  const en={id:uid(),title:p.title,year:String(p.year||''),subtitle:null,type:p.type,season:S.at(-1)??null,seasons:S,part:null,rating:p.rating,date:p.date,fav:false,poster,category:null,genres:[],director:null,cast:null,platform:null,status:'Watched',review:null,comments:[],history:[],coll,createdAt:old?lastStamp():Date.now(),watchedAt:old?null:Date.now()};
+  if(old) back(); else showTop(en.id);
+  toast(old?`${en.title} marked as watched`:p.date===localDay()?`${en.title} is on top`:`${en.title} added`,()=>{ dropDoc('entries',en.id); if(p.todo) saveTodo(p.todo); });
   if(await saveEntry(en)) finishTodo(p);
 }
 const finishTodo = p=>{ const t=p.todo||todos.find(t=>norm(t.title)===norm(p.title)&&t.type===p.type); if(t) return dropDoc('watchlist',t.id); };
@@ -669,7 +687,7 @@ function openEdit(en){
   openSheet({v:'edit',id:en?.id}, head(en?'Edit':'Add it yourself')+`<form id="ef" class="stack" autocomplete="off">
     <div><label class="lab" for="eT">Name</label><input id="eT" required value="${esc(n.title)}"></div>
     <div class="two"><div><label class="lab" for="eK">Type</label><select id="eK"><option value="movie">Movie</option><option value="series" ${s==='series'?'selected':''}>Series</option></select></div><div><label class="lab" for="eY">Release year</label><input id="eY" type="number" min="1888" max="2100" value="${esc(n.year||'')}"></div></div>
-    <div class="two"><div><label class="lab" for="eD">Watched on</label><input id="eD" type="date" max="${localDay()}" value="${esc(n.date||'')}"></div><div><label class="lab" for="eS">Seasons</label><input id="eS" placeholder="1, 2, 3" value="${esc(en?seasonList(en).join(', '):'')}"></div></div>
+    <div class="two"><div><label class="lab" for="eD">Watched on</label><input id="eD" type="date" max="${localDay()}" value="${esc(n.date||'')}"><small class="hint">Leave empty if you don't remember</small></div><div><label class="lab" for="eS">Seasons</label><input id="eS" placeholder="1, 2, 3" value="${esc(en?seasonList(en).join(', '):'')}"></div></div>
     <div><label class="lab" for="eR">Rating</label>${rateRow('eR',n.rating)}</div>
     <details><summary>More details</summary><div class="stack">
       <div class="two"><div><label class="lab" for="eSub">Subtitle</label><input id="eSub" value="${esc(isSeasonSub(n.subtitle)?'':n.subtitle||'')}"></div><div><label class="lab" for="eP">Part number</label><input id="eP" type="number" min="1" value="${esc(n.part||'')}"></div></div>
@@ -678,14 +696,14 @@ function openEdit(en){
       <div class="two"><div><label class="lab" for="eDir">Director</label><input id="eDir" value="${esc(n.director||'')}"></div><div><label class="lab" for="ePl">Platform</label><input id="ePl" value="${esc(n.platform||'')}"></div></div>
       <div><label class="lab" for="eCa">Cast</label><input id="eCa" value="${esc(n.cast||'')}"></div>
       <div><label class="lab" for="eRe">Review</label><textarea id="eRe">${esc(n.review||'')}</textarea></div></div></details>
-    <button class="btn hot wide" id="eGo">${en?'Save':'Put it on top'}</button></form>`);
+    <button class="btn hot wide" id="eGo">${en?'Save':'Add it'}</button></form>`);
   $('ef').onsubmit=async e=>{ e.preventDefault(); $('eGo').disabled=true;
     const v=i=>$(i).value.trim(), title=v('eT'), year=v('eY'), type=v('eK'), date=v('eD'), S=type==='series'?parseSeasons(v('eS')):[];
     const u={...(en||{id:uid(),fav:false,comments:[],history:[],createdAt:Date.now(),poster:null}), title,year,type,date,rating:+v('eR')||0,seasons:S,season:S.at(-1)??null,subtitle:v('eSub')||null,part:type==='movie'?v('eP')||null:null,
       category:v('eC')||null,status:v('eSt'),genres:v('eG').split(',').map(x=>x.trim()).filter(Boolean),director:v('eDir')||null,platform:v('ePl')||null,cast:v('eCa')||null,review:v('eRe')||null};
-    const moved=!en||(en.date||'')!==date; if(moved) u.watchedAt=Date.now();
+    const moved=!en||(en.date||'')!==date; if(moved&&date) u.watchedAt=Date.now(); else if(!en) u.createdAt=lastStamp();
     if(!en||en.title!==title||String(en.year||'')!==year||!en.poster){ const r=await fetchPoster(title,year,type); if(r) u.poster=r.poster; else if(!en||en.title!==title) u.poster=null; }
-    if(!en) showTop(u.id); else back();
+    if(!en&&date) showTop(u.id); else back();
     if(await saveEntry(u)) toast(en?'Saved':`${title} added`); };
 }
 
@@ -708,6 +726,7 @@ document.addEventListener('click',e=>{
   if(d.s){ const s=+d.s; pick.seasons.has(s)?pick.seasons.delete(s):pick.seasons.add(s); return t.classList.toggle('on'); }
   if(d.d){ pick.date=d.d; $('pDate').value=''; [...$('pDays').querySelectorAll('.chip')].forEach(x=>x.classList.toggle('on',x===t)); return; }
   if(t.id==='pSave') return savePick();
+  if(t.id==='pOld') return savePick(true);
   if(t.id==='pLater'){ const p=pick; back(); saveTodo({id:uid(),title:p.title,year:p.year||'',type:p.type,category:null,priority:'Normal',note:null,poster:p.poster||null,createdAt:Date.now()}); return toast('Saved for later'); }
   if(t.id==='pDrop'){ const x=pick.todo; back(); dropDoc('watchlist',x.id); return toast(`${x.title} removed`,()=>saveTodo(x)); }
   const en=sheetView&&sheetView.v==='detail'&&entries.find(x=>x.id===sheetView.id); if(!en) return;
