@@ -162,7 +162,7 @@ a{color:var(--hot)}
 .btn.round{width:48px;padding:0;flex:none!important}
 .two2{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:13px;font-weight:700;white-space:nowrap}
 .two2 b{font-size:11px;font-weight:800;padding:1px 5px;border-radius:5px;margin-right:2px}
-.imdb{background:#F5C518;color:#000}.tmdb{background:#0B3B4A;color:#8FE3D0}.me{background:var(--hot);color:var(--hotink)}
+.tmdb{background:#0B3B4A;color:#8FE3D0}.me{background:var(--hot);color:var(--hotink)}
 .hero .two2{justify-content:flex-start;gap:20px;font-size:17px;margin:-8px 0 22px}.hero .two2 b{font-size:13px;padding:2px 7px;margin-right:5px}
 .split{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:16px}
 .split>div{padding:14px 18px}.split>div+div{border-left:2px solid var(--card)}
@@ -176,9 +176,9 @@ a{color:var(--hot)}
 .wish:hover{background:#2e3340}.wish.on{background:var(--text);color:var(--bg)}
 .who{display:flex;gap:20px;align-items:flex-end}.who>.pic{width:110px;flex-shrink:0}.who>div{min-width:0;flex:1}
 #whoRes:empty{display:none}#whoRes{margin-bottom:30px}#peopleBody .sec:first-child,#most .sec{margin-top:8px}
-.langs{display:flex;gap:8px;overflow-x:auto;margin:-8px 0 22px;padding:3px;scrollbar-width:none}.langs::-webkit-scrollbar{display:none}
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 22px}
 .lang{flex-shrink:0;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);font-weight:600}
-.lang small{color:var(--dim);font-size:13px;margin-left:3px}.lang.on{border-color:var(--hot);color:var(--hot)}
+.lang.more{border-color:transparent;background:var(--card2)}.lang small{color:var(--dim);font-size:13px;margin-left:3px}.lang.on{border-color:var(--hot);color:var(--hot)}
 .sorting{color:var(--dim)}.sorting:not(:empty){margin-bottom:18px}
 .acts{display:grid;gap:10px}
 .act{padding:13px 18px;border-radius:16px;background:var(--card2);min-height:64px}
@@ -312,9 +312,6 @@ textarea{min-height:90px;resize:vertical}
   <div class="chart" id="chart"></div><div class="legend"><span><i></i>Movies</span><span><i class="s"></i>Series</span></div>
   <div class="years" id="years"></div>
   <h2 class="sec">Favorites</h2><div class="fav" id="favs"></div>
-  <h2 class="sec">IMDb ratings</h2>
-  <p class="note" style="margin-top:0">IMDb scores need a free key from <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com</a>. Until you add one, the left score comes from TMDB and says so.</p>
-  <div class="row"><input id="omdbKey" type="text" placeholder="Paste your OMDb key" aria-label="OMDb key" autocomplete="off" style="flex:1;width:auto;min-width:0;max-width:360px"><button class="btn" id="omdbSave">Save</button></div><p class="note" id="omdbMsg" role="status"></p>
   <h2 class="sec">Backup</h2>
   <div class="row"><button class="btn" id="exportJson">Save backup</button><button class="btn" id="exportCsv">Save for Excel</button><button class="btn" id="importFileBtn">Import a file</button><input type="file" id="importFile" accept=".json,.csv,.txt" hidden></div>
   <p class="note" id="dataMsg">You can import a backup, a CSV, or a text file with one title per line. The first line goes on top. Titles you already have are skipped.</p>
@@ -455,10 +452,11 @@ function fits(item, en){
 }
 // Besides names, a title joins a group through its TMDB collection or universe (found by identify()).
 const collKey = n => norm(String(n||'').replace(/\s*\(?collection\)?$/i,''));
-function collState(c){
-  const E=entries.filter(seen), own=c.group==='part'||c.group==='must', first=c.items.map(it=>E.find(en=>fits(it,en))||null);
+const collState = c=>once1(c.id,()=>makeState(c));
+function makeState(c){
+  const E=entries.filter(seen), own=c.group==='part'||c.group==='must', first=c.items.map(firstFit);
   const links=new Set(own?first.filter(en=>en&&en.coll).map(en=>en.coll.id):[]); if(own&&NEW.d['c'+c.id]?.id) links.add(NEW.d['c'+c.id].id);
-  const fresh=newItems(c,links), items=[...c.items,...fresh], done=[...first,...fresh.map(it=>E.find(en=>(en.tmdb===it.id&&kind(en)===it.type)||fits(it,en))||null)];
+  const fresh=newItems(c,links), items=[...c.items,...fresh], done=[...first,...fresh.map(it=>E.find(en=>(en.tmdb===it.id&&kind(en)===it.type)||false)||firstFit(it)||null)];
   E.forEach(en=>{
     if(!(own ? en.coll&&(links.has(en.coll.id)||collKey(en.coll.name)===collKey(c.name)) : en.uni===c.id)) return;
     if(done.includes(en)||items.some(it=>fits(it,en))) return;
@@ -498,10 +496,17 @@ function seasonLabel(l){
 
 // Some older entries were saved with the wrong type. A known title uses its real one.
 const ALL_ITEMS = COLLS.flatMap(c=>c.items);
+const ITEM_IDX = new Map(); ALL_ITEMS.forEach(i=>i.keys.forEach(k=>{ if(!ITEM_IDX.has(k)) ITEM_IDX.set(k,[]); ITEM_IDX.get(k).push(i); }));
+const knownItem = en=>{ for(const k of entryKeys(en)){ const i=(ITEM_IDX.get(k)||[]).find(i=>fits(i,en)); if(i) return i; } };
+let whoOf=null, who; // watched titles by name, rebuilt when the list changes
+function firstFit(it){
+  if(whoOf!==entries){ whoOf=entries; who=new Map(); entries.filter(seen).forEach((en,n)=>entryKeys(en).forEach(k=>{ if(!who.has(k)) who.set(k,[]); who.get(k).push([n,en]); })); }
+  let best=null; it.keys.forEach(k=>(who.get(k)||[]).forEach(x=>{ if((!best||x[0]<best[0])&&fits(it,x[1])) best=x; })); return best&&best[1];
+}
 const kindCache = new Map();
 function kind(en){
   const k=[en.title,en.subtitle,en.part,en.year,en.type,en.ttype].join('|');
-  if(!kindCache.has(k)){ const it=ALL_ITEMS.find(i=>fits(i,en)); kindCache.set(k, it?it.type:en.ttype||(en.type==='series'?'series':'movie')); }
+  if(!kindCache.has(k)){ const it=knownItem(en); kindCache.set(k, it?it.type:en.ttype||(en.type==='series'?'series':'movie')); }
   return kindCache.get(k);
 }
 const nextSeason = en=>{ const l=seasonList(en); return l.length?Math.max(...l)+1:1; };
@@ -531,10 +536,11 @@ async function tmdb(path, params){
 let running=0; const waiting=[];
 const slot = async fn=>{ if(running>=5) await new Promise(r=>waiting.push(r)); running++; try{ return await fn(); } finally{ running--; waiting.shift()?.(); } };
 const artJobs={};
-function findArt(title, year, type){
+function findArt(title, year, type, now=false){
   const k=[title,year||'',type].join('|');
   if(artCache[k]) return Promise.resolve(artCache[k]);
-  return artJobs[k] ||= slot(async()=>{
+  const run=now?fn=>fn():slot; if(now) delete artJobs[k]; // something just saved does not queue behind the rest
+  return artJobs[k] ||= run(async()=>{
     const tv=type==='series';
     for(const y of year?[year,'']:['']){
       const j=await tmdb('search/'+(tv?'tv':'movie'), {query:title, ...(y?{[tv?'first_air_date_year':'year']:y}:{})});
@@ -581,23 +587,16 @@ function seasonBox(set,id){
   <small class="hint">Tap the last season you watched and all the ones before it are marked too. Tap a marked season to take it off.</small>`;
 }
 
-// ---------- two scores: IMDb and yours ----------
-let omdbKey=''; try{ omdbKey=localStorage.getItem('nightreel-omdb')||''; }catch(e){}
-let omdbStop=0; const scoreJobs={};
-async function omdb(id,key=omdbKey){
-  const r=await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(key)}&i=${id}`), j=await r.json();
-  if(j.Error&&/limit/i.test(j.Error)) omdbStop=Date.now()+36e5; if(!r.ok||j.Error&&/key/i.test(j.Error)) throw Error(j.Error||'OMDb error'); return parseFloat(j.imdbRating)||0;
-}
+// ---------- two scores: TMDB and yours ----------
+const scoreJobs={};
 function loadScore(type,id){
   const k=(type==='series'?'t':'m')+id, now=Date.now(); let d=RS.d[k];
-  const want=omdbKey&&now>omdbStop; if(d&&now-d.t<4*WEEK&&(!want||d.r!==undefined||!d.i)) return Promise.resolve(d);
+  if(d&&now-d.t<4*WEEK) return Promise.resolve(d);
   return scoreJobs[k] ||= slot(async()=>{
-    if(!d||now-d.t>=4*WEEK){ const j=await tmdb((type==='series'?'tv/':'movie/')+id,{append_to_response:'external_ids'}); d={t:now,v:Math.round((j.vote_average||0)*10)/10,i:j.imdb_id||(j.external_ids||{}).imdb_id||''}; }
-    if(want&&d.i&&d.r===undefined) try{ d.r=await omdb(d.i); }catch(e){}
-    RS.d[k]=d; RS.keep(); return d;
+    const j=await tmdb((type==='series'?'tv/':'movie/')+id,{}); RS.d[k]=d={t:now,v:Math.round((j.vote_average||0)*10)/10}; RS.keep(); return d;
   }).catch(()=>null).finally(()=>delete scoreJobs[k]);
 }
-const scoreText = d=>d&&d.r?`<b class="imdb">IMDb</b> ${d.r.toFixed(1)}`:d&&d.v?`<b class="tmdb">TMDB</b> ${d.v.toFixed(1)}`:'<b class="imdb">IMDb</b> –';
+const scoreText = d=>d&&d.v?`<b class="tmdb">TMDB</b> ${d.v.toFixed(1)}`:'<b class="tmdb">TMDB</b> –';
 const scoreAttr = (type,id)=>id?`data-score="${type}|${id}"`:'';
 const scoreNow = (type,id)=>scoreText(id&&RS.d[(type==='series'?'t':'m')+id]);
 const pair = (type,id,mine)=>`<span class="two2"><span ${scoreAttr(type,id)}>${scoreNow(type,id)}</span>${mine===null?'':`<span><b class="me">Me</b> ${mine>0?(+mine).toFixed(1):'–'}</span>`}</span>`;
@@ -673,14 +672,15 @@ async function paintHero(en,key){
 }
 const heart = on=>`<svg class="heart ${on?'on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 2.5 12.6 2.5 8.9 2.5 6 4.7 4 7.2 4c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 2 4.7 4.9 0 3.7-3 7.1-9.5 11.6z"/></svg>`;
 const posterCard = en=>`<button class="p" data-open="${esc(en.id)}"><span class="pic" ${en.poster?'':artAttr(en.title,en.year,kind(en))}>${pic(en.poster,en.title)}</span><span class="t">${esc(fullTitle(en))}${en.fav?' '+heart(1):''}</span><span class="m">${[dayName(en.date),esc(seasonText(en).replace(/^Seasons? /,'S'))].filter(Boolean).join(' · ')||esc(en.year||'')}</span>${pair(kind(en),en.tmdb,en.rating||0)}</button>`;
-let hasMore=false;
+let hasMore=false, allLangs=false;
 function renderLangs(){
   const n={}; entries.forEach(en=>{ const l=langOf(en); if(l) n[l]=(n[l]||0)+1; });
   if(lang&&!n[lang]) lang='';
-  const l=Object.keys(n).sort((a,b)=>n[b]-n[a]), at=$('langs').scrollLeft;
+  const l=Object.keys(n).sort((a,b)=>n[b]-n[a]);
+  // a phone shows the biggest five first, the rest open with one tap
+  const few=innerWidth<=760&&!allLangs&&l.length>7, vis=few?l.filter((x,i)=>i<5||x===lang):l;
   $('langs').hidden=l.length<2;
-  $('langs').innerHTML=l.map(x=>`<button class="lang ${x===lang?'on':''}" data-lang="${esc(x)}" aria-pressed="${x===lang}">${esc(x)} <small>${n[x]}</small></button>`).join('');
-  $('langs').scrollLeft=at;
+  $('langs').innerHTML=vis.map(x=>`<button class="lang ${x===lang?'on':''}" data-lang="${esc(x)}" aria-pressed="${x===lang}">${esc(x)} <small>${n[x]}</small></button>`).join('')+(innerWidth<=760&&l.length>7?`<button class="lang more" data-langs aria-expanded="${!few}">${few?`+${l.length-vis.length} more`:'Show less'}</button>`:'');
 }
 function renderHome(){
   if(!loaded) return;
@@ -700,10 +700,10 @@ $('pills').onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; fil
 // Any other film series groups itself: TMDB tells which collection a movie is in and what its parts are.
 const PC=store('nightreel-parts2'), partsAsked=new Set(); let partsTimer;
 const partsOf = id=>(PC.d[id]&&PC.d[id].m)||[];
-const redraw = ()=>{ clearTimeout(partsTimer); partsTimer=setTimeout(()=>{ renderUni(); renderColl(); },500); };
+const redraw = ()=>{ memoOf=null; clearTimeout(partsTimer); partsTimer=setTimeout(()=>{ renderUni(); renderColl(); },500); };
 function askParts(id){
   if((PC.d[id]&&Date.now()-PC.d[id].t<WEEK)||partsAsked.has(id)) return; partsAsked.add(id);
-  return slot(()=>tmdb('collection/'+id,{})).then(j=>{ PC.d[id]={t:Date.now(),m:(j.parts||[]).filter(past).sort((a,b)=>a.release_date.localeCompare(b.release_date)).map(row)}; PC.keep(); redraw(); }).catch(()=>partsAsked.delete(id));
+  return tmdb('collection/'+id,{}).then(j=>{ PC.d[id]={t:Date.now(),m:(j.parts||[]).filter(past).sort((a,b)=>a.release_date.localeCompare(b.release_date)).map(row)}; PC.keep(); redraw(); }).catch(()=>partsAsked.delete(id));
 }
 // Checked once a week: anything newly released in a universe or film series is added at the end of it.
 let newsAsked=false;
@@ -727,10 +727,12 @@ function newItems(c,links){
   const ids=new Set();
   return l.filter(r=>!ids.has(r[0])&&ids.add(r[0])&&!have.some(it=>Math.abs(it.year-r[2])<=1&&[...it.keys].some(k=>sameName(k,norm(r[1]))))).map(r=>({...unrow(r[4])(r),keys:new Set([norm(r[1])]),years:[r[2]]}));
 }
-function autoColls(){
+let memoOf=null, memo=new Map(); const once1=(k,fn)=>{ if(memoOf!==entries){ memoOf=entries; memo=new Map(); } if(!memo.has(k)) memo.set(k,fn()); return memo.get(k); };
+const autoColls = ()=>once1('auto',makeAuto);
+function makeAuto(){
   const covered=new Set(), g={};
   COLLS.forEach(c=>collState(c).links.forEach(id=>covered.add(id)));
-  entries.forEach(en=>{ if(en.coll&&en.coll.id&&(en.uni||ALL_ITEMS.some(i=>fits(i,en)))) covered.add(en.coll.id); });
+  entries.forEach(en=>{ if(en.coll&&en.coll.id&&(en.uni||knownItem(en))) covered.add(en.coll.id); });
   entries.filter(seen).forEach(en=>{ const c=en.coll; if(c&&c.id&&!covered.has(c.id)) (g[c.id] ||= {id:'auto'+c.id,group:'part',name:c.name.replace(/\s*\(?Collection\)?$/i,''),about:'',tid:c.id,list:[]}).list.push(en); });
   return Object.values(g).map(c=>{
     askParts(c.tid); const left=[...c.list], y=en=>parseInt(en.year)||9999;
@@ -972,6 +974,12 @@ const rateTxt = v=>v>0?`<span class="st">★</span> ${(+v).toFixed(1)}`:'None';
 const rateRow = (id,v)=>`<div class="rate"><output id="${id}Out">${rateTxt(v)}</output><input type="range" id="${id}" min="0" max="10" step="0.5" value="${+v||0}"></div>`;
 // a stamp older than everything else, so a title without a date never jumps ahead
 const lastStamp = ()=>entries.reduce((m,e)=>stampOf(e)>0?Math.min(m,stampOf(e)):m, Date.now())-1;
+// Poster, language and universe arrive a moment later, so saving never waits for the internet.
+async function enrich(id){
+  const en=entries.find(e=>e.id===id); if(!en) return; const f={};
+  await Promise.all([en.poster?0:findArt(en.title,en.year,kind(en),true).then(a=>{ if(a.p) f.poster=TM+a.p; }), identify(en).then(x=>{ Object.assign(f,x); return x.coll&&askParts(x.coll.id); }).catch(()=>tried.delete(id))]);
+  const now=entries.find(e=>e.id===id); if(now&&now.title===en.title&&Object.keys(f).length) await saveEntry({...now,...f});
+}
 async function savePick(old=false){
   const p=pick; if(p.busy) return; p.busy=true; if(old) p.date='';
   const S=[...p.seasons];
@@ -983,14 +991,14 @@ async function savePick(old=false){
     let u=bumped(p.have, p.type==='series'&&S.some(s=>!seasonList(p.have).includes(s))?'season':'again', p.date); if(p.rating) u.rating=p.rating; if(p.type==='series') u=setSeasons(u,S);
     showTop(u.id); toast(`${p.title} is on top`,()=>saveEntry(p.have)); await saveEntry(u); return finishTodo(p);
   }
-  const poster=p.poster||(await fetchPoster(p.title,p.year,p.type))?.poster||null;
-  let found={}; try{ found=await Promise.race([identify({title:p.title,year:p.year,type:p.type,tmdb:p.tmdb}),new Promise((_,no)=>setTimeout(()=>no(Error('slow')),5000))]); if(found.coll) await Promise.race([askParts(found.coll.id),new Promise(r=>setTimeout(r,2000))]); }catch(e){}
   S.sort((a,b)=>a-b);
-  const en={id:uid(),title:p.title,year:String(p.year||''),subtitle:null,type:p.type,season:S.at(-1)??null,seasons:S,part:null,rating:p.rating,date:p.date,fav:false,poster,category:null,genres:[],director:null,cast:null,platform:null,status:'Watched',review:null,comments:[],history:[],coll:null,...found,createdAt:old?lastStamp():Date.now(),watchedAt:old?null:Date.now()};
-  if(old) back(); else showTop(en.id);
+  const en={id:uid(),title:p.title,year:String(p.year||''),subtitle:null,type:p.type,season:S.at(-1)??null,seasons:S,part:null,rating:p.rating,date:p.date,fav:false,poster:p.poster||null,category:null,genres:[],director:null,cast:null,platform:null,status:'Watched',review:null,comments:[],history:[],coll:null,tmdb:p.tmdb||null,createdAt:old?lastStamp():Date.now(),watchedAt:old?null:Date.now()};
+  tried.add(en.id); if(old) back(); else showTop(en.id);
   const undoAdd=()=>{ dropDoc('entries',en.id); if(p.todo) saveTodo(p.todo); }, said=old?`${en.title} marked as watched`:p.date===localDay()?`${en.title} is on top`:`${en.title} added`;
   toast(said,undoAdd);
-  if(await saveEntry(en)){ const now=entries.find(e=>e.id===en.id), where=now?[langOf(now),...groupsOf(now).map(c=>c.name)].filter(Boolean):[]; if(where.length) toast(`${said}. Also in ${where.join(', ')}`,undoAdd); finishTodo(p); }
+  saveEntry(en); finishTodo(p); await enrich(en.id);
+  const now=entries.find(e=>e.id===en.id), where=now?[langOf(now),...groupsOf(now).map(c=>c.name)].filter(Boolean):[];
+  if(where.length&&$('toast').classList.contains('open')&&$('toastText').textContent===said) toast(`${said}. Also in ${where.join(', ')}`,undoAdd);
 }
 const finishTodo = p=>{ const t=p.todo||todos.find(t=>norm(t.title)===norm(p.title)&&t.type===p.type); if(t) return dropDoc('watchlist',t.id); };
 const saveTodo = async t=>{ try{ await setDoc(doc(db,'watchlist',t.id),t); }catch(e){ console.error(e); toast('Could not save. '+e.message); } };
@@ -1003,18 +1011,19 @@ function openDetail(id){
   const keep=sheetView&&sheetView.v==='detail'&&sheetView.id===id?{t:$('sheet').scrollTop,n:$('note')?.value}:null;
   openSheet({v:'detail',id}, `<div class="stack">${head(s?'Series':'Movie')}
     <div class="top"><span class="pic" ${en.poster?'':artAttr(en.title,en.year,kind(en))}>${pic(en.poster,en.title)}</span><div><h3>${esc(fullTitle(en))}</h3><p>${[en.year,seasonText(en)].filter(Boolean).map(esc).join(' · ')}</p>${en.date?`<p>${esc(dayName(en.date))}</p>`:''}</div></div>
-    <div class="row">${s&&moreSeasons(en)?`<button class="btn hot" data-season="${esc(id)}" style="flex:1">Season ${nextSeason(en)} done</button>`:''}<button class="btn ${s&&moreSeasons(en)?'':'hot'}" data-again="${esc(id)}" style="flex:1">Watched again</button></div>
+    <div class="row">${s&&moreSeasons(en)?`<button class="btn" data-season="${esc(id)}" style="flex:1">Season ${nextSeason(en)} done</button>`:''}<button class="btn" data-again="${esc(id)}" style="flex:1">Watched again</button></div>
     ${s?`<div id="dSeasons">${seasonBox(new Set(seasonList(en)),en.tmdb)}</div>`:''}
-    <div class="split"><div><span class="lab" id="srcName">IMDb rating</span><strong id="srcScore">…</strong></div><div><span class="lab">My rating</span><strong id="mineScore">${rateTxt(en.rating)}</strong></div></div>
+    <div class="split"><div><span class="lab" id="srcName">TMDB rating</span><strong id="srcScore">…</strong></div><div><span class="lab">My rating</span><strong id="mineScore">${rateTxt(en.rating)}</strong></div></div>
     <div class="mine"><label class="lab" for="dRate">Change my rating</label><input type="range" id="dRate" min="0" max="10" step="0.5" value="${+en.rating||0}"></div>
     <div class="info">${ln?'':info('Category',en.category)}${info('Genre',(en.genres||[]).join(', '))}${info('Director',en.director)}${info('Cast',en.cast)}${info('Platform',en.platform)}${en.status&&en.status!=='Watched'?info('Status',en.status):''}${info('Before that',before)}</div>
     ${inC.length||ln?`<div class="chips">${ln?`<button class="chip" data-lang="${esc(ln)}">${esc(ln)}</button>`:''}${inC.map(c=>`<button class="chip" data-coll="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`:''}
     ${en.review?`<div class="quote">${esc(en.review)}</div>`:''}
     ${(en.comments||[]).map(c=>`<div class="quote">${esc(c.text)}<small>${esc(new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}<button data-cdel="${esc(c.id)}">Delete</button></small></div>`).join('')}
-    <div class="row"><input type="text" id="note" placeholder="Write a note" aria-label="Write a note" style="flex:1;width:auto;min-width:0"><button class="btn" id="noteAdd">Save</button></div>
+    <input type="text" id="note" placeholder="Write a note" aria-label="Write a note">
+    <button class="btn hot wide" id="dSave">Save</button>
     <div class="row"><button class="btn" id="dFav" style="flex:1">${heart(en.fav)} Favorite</button><button class="btn" id="dEdit" style="flex:1">Edit</button><button class="btn red" id="dDel" style="flex:1">Delete</button></div></div>`);
   const mineNow=()=>sheetView&&sheetView.v==='detail'&&sheetView.id===id;
-  const showScore=d=>{ if(!mineNow()) return; $('srcName').textContent=d&&d.r?'IMDb rating':d&&d.v?'TMDB rating':'IMDb rating'; $('srcScore').textContent=d&&d.r?d.r.toFixed(1):d&&d.v?d.v.toFixed(1):'–'; };
+  const showScore=d=>{ if(!mineNow()) return; $('srcScore').textContent=d&&d.v?d.v.toFixed(1):'–'; };
   if(en.tmdb) loadScore(kind(en),en.tmdb).then(showScore); else showScore(null);
   if(s&&en.tmdb&&!seasonsOf(en.tmdb)) loadSeasons(en).then(i=>{ if(i&&mineNow()) openDetail(id); }).catch(()=>{});
   if(keep){ $('sheet').scrollTop=keep.t; if(keep.n) $('note').value=keep.n; }
@@ -1041,10 +1050,11 @@ function openEdit(en){
     const u={...(en||{id:uid(),fav:false,comments:[],history:[],createdAt:Date.now(),poster:null}), title,year,type,date,rating:+v('eR')||0,seasons:S,season:S.at(-1)??null,subtitle:v('eSub')||null,part:type==='movie'?v('eP')||null:null,
       category:v('eC')||null,status:v('eSt'),genres:v('eG').split(',').map(x=>x.trim()).filter(Boolean),director:v('eDir')||null,platform:v('ePl')||null,cast:v('eCa')||null,review:v('eRe')||null};
     const moved=!en||(en.date||'')!==date; if(moved&&date) u.watchedAt=Date.now(); else if(!en) u.createdAt=lastStamp();
-    if(!en||en.title!==title||String(en.year||'')!==year||!en.poster){ const r=await fetchPoster(title,year,type); if(r) u.poster=r.poster; else if(!en||en.title!==title) u.poster=null; }
-    if(en&&(en.title!==title||String(en.year||'')!==year||kind(en)!==type)){ tried.delete(en.id); Object.assign(u,{auto:null,tmdb:null,ttype:null,lang:null,coll:null,uni:null}); }
+    const renamed=!en||en.title!==title||String(en.year||'')!==year||kind(en)!==type; if(renamed) u.poster=null;
+    if(renamed) Object.assign(u,{auto:null,tmdb:null,ttype:null,lang:null,coll:null,uni:null});
+    tried.add(u.id);
     if(!en&&date) showTop(u.id); else back();
-    if(await saveEntry(u)) toast(en?'Saved':`${title} added`); };
+    toast(en?`${title} saved`:`${title} added`); saveEntry(u); if(renamed||!u.poster) enrich(u.id); };
 }
 
 // ---------- taps ----------
@@ -1061,6 +1071,7 @@ document.addEventListener('click',e=>{
   if(d.again) return again(d.again);
   if(d.season) return seasonDone(d.season);
   if(d.open) return openDetail(d.open);
+  if('langs' in d){ allLangs=!allLangs; return renderLangs(); }
   if(d.lang){ lang=lang===d.lang&&!sheetView?'':d.lang; shown=60; if(sheetView){ const deep=layers.length; history.go(-deep); layers.splice(0).forEach(hide); lock(); goTab('home'); } return renderHome(); }
   if(d.coll){ const go=()=>{ openColl=d.coll; show='all'; $('coll').classList.add('open'); $('coll').scrollTop=0; push('coll'); renderColl(); };
     if(sheetView&&layers.includes('coll')){ openColl=d.coll; show='all'; renderColl(); $('coll').scrollTop=0; return back(); }
@@ -1073,7 +1084,6 @@ document.addEventListener('click',e=>{
     if(d.s) tapSeason(set,+d.s); else { set.clear(); if(d.sall==='1') box.querySelectorAll('[data-s]').forEach(b=>set.add(+b.dataset.s)); }
     box.innerHTML=seasonBox(set,inPick?pick.tmdb||(pick.have&&pick.have.tmdb):en.tmdb); return inPick?undefined:saveEntry(setSeasons({...en},[...set])); }
   if(d.fav){ const en=entries.find(x=>x.id===d.fav); return en&&saveEntry({...en,fav:!en.fav}); }
-  if(t.id==='omdbSave') return saveOmdb();
   if(d.d){ pick.date=d.d; $('pDate').value=''; [...$('pDays').querySelectorAll('.chip')].forEach(x=>x.classList.toggle('on',x===t)); return; }
   if(t.id==='pSave') return savePick();
   if(t.id==='pOld') return savePick(true);
@@ -1083,20 +1093,14 @@ document.addEventListener('click',e=>{
   if(t.id==='dFav') return saveEntry({...en,fav:!en.fav});
   if(t.id==='dEdit') return openEdit(en);
   if(t.id==='dDel'){ back(); dropDoc('entries',en.id); return toast(`${en.title} deleted`,()=>saveEntry(en)); }
-  if(t.id==='noteAdd'){ const x=$('note').value.trim(); if(!x) return; $('note').value=''; return saveEntry({...en,comments:[...(en.comments||[]),{id:uid(),text:x,at:Date.now()}]}); }
+  if(t.id==='dSave'){ const x=$('note').value.trim(), r=+$('dRate').value, u={...en,rating:r};
+    if(x) u.comments=[...(en.comments||[]),{id:uid(),text:x,at:Date.now()}];
+    back(); toast(`${en.title} saved`); if(x||r!==(+en.rating||0)) saveEntry(u); return; }
   if(d.cdel) return saveEntry({...en,comments:en.comments.filter(c=>c.id!==d.cdel)});
 });
 $('sheet').addEventListener('input',e=>{ const i=e.target; if(i.type==='range'){ $(i.id==='dRate'?'mineScore':i.id+'Out').innerHTML=rateTxt(i.value); if(i.id==='pRate') pick.rating=+i.value; }
   if(i.id==='pDate'){ pick.date=i.value||localDay(); $('pDays').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.d===pick.date&&!i.value)); } });
 $('sheet').addEventListener('change',e=>{ if(e.target.id==='dRate'){ const en=entries.find(x=>x.id===sheetView.id); if(en) saveEntry({...en,rating:+e.target.value}); } });
-
-async function saveOmdb(){
-  const k=$('omdbKey').value.trim(), m=$('omdbMsg');
-  if(!k){ omdbKey=''; try{ localStorage.removeItem('nightreel-omdb'); }catch(e){} m.textContent='Removed. TMDB ratings are shown instead.'; return renderAll(); }
-  m.textContent='Checking…';
-  try{ const r=await omdb('tt0111161',k); if(!r) throw Error('No rating came back'); omdbKey=k; omdbStop=0; localStorage.setItem('nightreel-omdb',k); m.textContent='It works. IMDb ratings now show on this device.'; heroKey=''; renderAll(); }
-  catch(e){ m.textContent='That did not work: '+e.message; }
-}
 
 // ---------- stats ----------
 function renderStats(){
@@ -1111,7 +1115,10 @@ function renderStats(){
   setTimeout(()=>watchArt($('favs')));
   $('favs').innerHTML=entries.filter(e=>e.fav).sort((a,b)=>b.rating-a.rating).map(posterCard).join('')||'<span class="lbl">None yet</span>';
 }
-function renderAll(){ renderHome(); renderUni(); renderPeople(); renderBest(); renderColl(); renderStats(); updateImportPanel(); if(sheetView&&sheetView.v==='detail'&&entries.some(e=>e.id===sheetView.id)) openDetail(sheetView.id); }
+function renderAll(){
+  const open=()=>{ if(sheetView&&sheetView.v==='detail'&&entries.some(e=>e.id===sheetView.id)) openDetail(sheetView.id); };
+  [open,renderHome,renderUni,renderPeople,renderBest,renderColl,renderStats,updateImportPanel].forEach(f=>{ try{ f(); }catch(e){ console.error(e); } });
+}
 
 // ================= EXPORT / IMPORT FILES =================
 function download(name,text,mime){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:mime})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); }
